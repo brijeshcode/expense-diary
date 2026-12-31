@@ -18,6 +18,8 @@
                     <x-nav-link :href="route('family.dashboard')" :active="request()->routeIs('household.*', 'transactions.family', 'family.dashboard')">
                         {{ __("Family") }}
                     </x-nav-link>
+                    <x-nav-link :href="route('bills.index')" :active="request()->routeIs('bills.*')">{{ __('Bills') }}</x-nav-link>
+                    <x-nav-link :href="route('goals.index')" :active="request()->routeIs('goals.*')">{{ __('Goals') }}</x-nav-link>
                     <x-nav-link :href="route('accounts.index')" :active="request()->routeIs('accounts.*')">{{ __('Accounts') }}</x-nav-link>
                     <x-nav-link :href="route('categories.index')" :active="request()->routeIs('categories.*')">{{ __('Categories') }}</x-nav-link>
                 </div>
@@ -78,6 +80,8 @@
             <x-responsive-nav-link :href="route('family.dashboard')" :active="request()->routeIs('household.*', 'transactions.family', 'family.dashboard')">
                 {{ __('Family') }}
             </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('bills.index')" :active="request()->routeIs('bills.*')">{{ __('Bills') }}</x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('goals.index')" :active="request()->routeIs('goals.*')">{{ __('Goals') }}</x-responsive-nav-link>
             <x-responsive-nav-link :href="route('accounts.index')" :active="request()->routeIs('accounts.*')">{{ __('Accounts') }}</x-responsive-nav-link>
             <x-responsive-nav-link :href="route('categories.index')" :active="request()->routeIs('categories.*')">{{ __('Categories') }}</x-responsive-nav-link>
         </div>
