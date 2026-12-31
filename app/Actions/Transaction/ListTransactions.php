@@ -17,16 +17,7 @@ class ListTransactions
      */
     public function handle(User $user, string $scope, CarbonInterface $month): array
     {
-        $query = Transaction::query()->inMonth($month);
-
-        if ($scope === 'family') {
-            $household = $user->household();
-            $household ? $query->familyOf($household) : $query->whereRaw('1 = 0');
-        } else {
-            $query->personalOf($user);
-        }
-
-        $transactions = $query->with(['category', 'account', 'toAccount', 'creator'])
+        $transactions = Transaction::query()->inMonth($month)->inScope($user, $scope)->with(['category', 'account', 'toAccount', 'creator'])
             ->orderByDesc('date')->orderByDesc('id')->get();
 
         return [

@@ -8,7 +8,6 @@ use App\Actions\Transaction\SuggestDescriptions;
 use App\Http\Requests\TransactionRequest;
 use App\Models\Transaction;
 use App\Support\Money;
-use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -104,16 +103,8 @@ class TransactionController extends Controller
 
     private function backToList(Transaction $transaction): RedirectResponse
     {
-        $route = $transaction->scope->value === 'family' ? 'transactions.family' : 'dashboard';
+        $route = $transaction->scope->value === 'family' ? 'transactions.family' : 'transactions.index';
 
         return redirect()->route($route, ['month' => $transaction->date->format('Y-m')]);
-    }
-
-    private function month(Request $request): Carbon
-    {
-        $input = (string) $request->query('month');
-        $month = preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $input) ? Carbon::createFromFormat('!Y-m', $input) : null;
-
-        return $month ?? now()->startOfMonth();
     }
 }

@@ -1,0 +1,135 @@
+@php
+    $isFamily = $scope === 'family';
+    $dash = $isFamily ? 'family.dashboard' : 'dashboard';
+    $listRoute = $isFamily ? 'transactions.family' : 'transactions.index';
+    $m = $month->format('Y-m');
+@endphp
+<x-app-layout>
+    <x-slot name="header">
+        <div class="flex items-center justify-between">
+            <h2 class="font-semibold text-xl text-gray-800">{{ $isFamily ? $household->name : __('My Money') }}</h2>
+            <div class="flex gap-4 text-sm font-medium text-indigo-600">
+                <a href="{{ route('budgets.index', ['scope' => $scope]) }}">Budgets</a>
+                @if ($isFamily)<a href="{{ route('household.index') }}">Manage group</a>@endif
+            </div>
+        </div>
+    </x-slot>
+
+    <div class="py-4 max-w-3xl mx-auto sm:px-6 lg:px-8 space-y-3 pb-24">
+        <x-month-switcher :month="$month" :route="$dash" />
+
+        <x-card x-data="{ slide: 0 }">
+            <div x-show="slide === 0" class="flex items-center gap-4">
+                <div class="relative">
+                    <x-budget-ring :bp="$ringBp" :over="$over" :has-budget="$budget !== null" />
+                    <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                        @if ($budget === null)
+                            <span class="text-xs text-gray-500">Spent</span>
+                            <x-money :amount="$spent" />
+                        @elseif ($over)
+                            <span class="text-xs font-medium text-red-600">Over Spent</span>
+                            <x-money :amount="$spent - $budget" class="!text-red-600" />
+                        @else
+                            <x-money :amount="$left" />
+                            <span class="text-xs text-gray-500">left</span>
+                        @endif
+                    </div>
+                </div>
+                <div class="text-sm text-gray-600">
+                    @if ($budget === null)
+                        <a href="{{ route('budgets.index', ['scope' => $scope]) }}" class="font-medium text-indigo-600">Set monthly budget</a>
+                    @else
+                        <p>Budget <x-money :amount="$budget" class="!font-medium" /></p>
+                        <p>Spent <x-money :amount="$spent" type="expense" class="!font-medium" /></p>
+                        <p class="mt-1">{{ $daysLeft }} {{ Str::plural('day', $daysLeft) }} left</p>
+                    @endif
+                </div>
+            </div>
+            <div x-show="slide === 1" x-cloak>
+                <p class="mb-2 text-sm font-medium text-gray-700">Last 6 months</p>
+                <x-month-bars :series="$series" />
+            </div>
+            <div class="mt-3 flex justify-center gap-2">
+                @foreach ([0, 1] as $i)
+                    <button type="button" @click="slide = {{ $i }}" :class="slide === {{ $i }} ? 'bg-indigo-600' : 'bg-gray-300'" class="h-2 w-2 rounded-full" aria-label="Slide {{ $i + 1 }}"></button>
+                @endforeach
+            </div>
+        </x-card>
+
+        <div class="grid grid-cols-3 divide-x bg-white py-3 text-center shadow-sm sm:rounded-lg">
+            @if ($isFamily)
+                <div><p class="text-xs text-gray-500">Members' spend</p><a href="#members" class="font-semibold text-indigo-600">{{ count($members) }} {{ Str::plural('member', count($members)) }}</a></div>
+            @else
+                <div><p class="text-xs text-gray-500">Account Balance</p><x-money :amount="$balance" /></div>
+            @endif
+            <div><p class="text-xs text-gray-500">Bills Due</p><span class="font-semibold text-gray-400">—</span></div>
+            <div><p class="text-xs text-gray-500">Spend</p><x-money :amount="$spent" type="expense" /></div>
+        </div>
+
+        @if ($alerts)
+            <x-card title="Budget alerts">
+                <ul class="space-y-2">
+                    @foreach ($alerts as $a)
+                        <li class="flex items-center gap-3 rounded-lg px-3 py-2 {{ $a['level'] === 'red' ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-amber-700' }}">
+                            <x-icon-badge :icon="$a['category']->icon" :color="$a['category']->color" size="sm" />
+                            <span class="flex-1 truncate">{{ $a['category']->name }}</span>
+                            <span class="text-sm tabular-nums">{{ \App\Support\Money::format($a['spent']) }} / {{ \App\Support\Money::format($a['budget']) }}</span>
+                        </li>
+                    @endforeach
+                </ul>
+            </x-card>
+        @endif
+
+        <x-card>
+            <div class="mb-2 flex items-center justify-between">
+                <h3 class="text-lg font-medium text-gray-900">Latest Transactions</h3>
+                <a href="{{ route($listRoute, ['month' => $m]) }}" class="text-sm font-medium text-indigo-600">See all</a>
+            </div>
+            <div class="-mx-4 divide-y sm:-mx-6">
+                @forelse ($latest as $transaction)
+                    <x-transaction-row :transaction="$transaction" :show-creator="$isFamily" />
+                @empty
+                    <p class="px-4 py-4 text-center text-sm text-gray-500">No transactions this month.</p>
+                @endforelse
+            </div>
+        </x-card>
+
+        <x-card>
+            <div class="mb-3 flex items-center justify-between">
+                <h3 class="text-lg font-medium text-gray-900">Top Spend Areas</h3>
+                @if (count($areas) > 5)<a href="{{ route('dashboard.areas', ['scope' => $scope, 'month' => $m]) }}" class="text-sm font-medium text-indigo-600">See all</a>@endif
+            </div>
+            @if ($areas)
+                <div class="flex justify-center">
+                    <x-donut :slices="collect($areas)->map(fn ($a) => ['bp' => $a['bp'], 'color' => $a['category']->color])->all()">
+                        <span class="text-xs text-gray-500">Total</span>
+                        <x-money :amount="$spent" />
+                    </x-donut>
+                </div>
+                <div class="mt-3 divide-y">
+                    @foreach (array_slice($areas, 0, 5) as $area)
+                        <x-area-row :area="$area" :month="$month" />
+                    @endforeach
+                </div>
+            @else
+                <p class="py-4 text-center text-sm text-gray-500">No spending this month.</p>
+            @endif
+        </x-card>
+
+        @if ($isFamily)
+            <x-card title="Member-wise spend" id="members">
+                <ul class="divide-y">
+                    @foreach ($members as $member)
+                        <li class="flex items-center gap-3 py-2">
+                            <span class="flex-1 truncate text-gray-900">{{ $member['name'] }}</span>
+                            <x-money :amount="$member['amount']" />
+                            <span class="w-16 text-right text-xs text-gray-500">{{ $member['percent'] }}%</span>
+                        </li>
+                    @endforeach
+                </ul>
+            </x-card>
+        @endif
+    </div>
+
+    <x-fab :href="route('transactions.create', ['scope' => $scope])" label="Add transaction" />
+</x-app-layout>

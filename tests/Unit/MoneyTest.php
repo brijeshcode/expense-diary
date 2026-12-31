@@ -28,3 +28,11 @@ it('formats paise with Indian grouping', function (int $paise, string $text) {
 it('round-trips through the input format', function () {
     expect(Money::toInput(12345))->toBe('123.45')->and(Money::parse(Money::toInput(7)))->toBe(7);
 });
+
+it('formats whole rupees and integer percentages', function () {
+    expect(Money::whole(12345678))->toBe('₹1,23,456')
+        ->and(Money::percent(1, 3))->toBe('33.33')
+        ->and(Money::percent(1, 8))->toBe('12.50')
+        ->and(Money::percent(5, 0))->toBe('0.00')
+        ->and(Money::basisPoints(250, 1000))->toBe(2500);
+});

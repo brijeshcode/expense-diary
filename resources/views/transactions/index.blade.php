@@ -1,6 +1,6 @@
 @php
     $isFamily = $scope === 'family';
-    $listRoute = $isFamily ? 'transactions.family' : 'dashboard';
+    $listRoute = $isFamily ? 'transactions.family' : 'transactions.index';
     $days = $transactions->groupBy(fn ($t) => $t->date->toDateString());
 @endphp
 <x-app-layout>
