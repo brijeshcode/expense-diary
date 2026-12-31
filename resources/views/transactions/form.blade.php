@@ -46,14 +46,15 @@
 
                 <div>
                     <x-input-label for="account_id"><span x-text="type === 'transfer' ? 'From account' : 'Account'">Account</span></x-input-label>
-                    <x-select-input id="account_id" name="account_id" class="mt-1" required>
+                    <x-select-input id="account_id" name="account_id" class="mt-1" x-bind:required="type === 'transfer'">
+                        <option value="" x-show="type !== 'transfer'">No account</option>
                         @foreach ($accounts as $account)
                             <option value="{{ $account->id }}" @selected((int) $selectedAccount === $account->id)>{{ $account->name }}</option>
                         @endforeach
                     </x-select-input>
                     <x-input-error :messages="$errors->get('account_id')" class="mt-1" />
                     @if ($accounts->isEmpty())
-                        <p class="mt-1 text-sm text-gray-500">Add an <a class="text-indigo-600" href="{{ route('accounts.create') }}">account</a> first.</p>
+                        <p class="mt-1 text-sm text-gray-500">Optional. <a class="text-indigo-600" href="{{ route('accounts.create') }}">Add an account</a> to track balances.</p>
                     @endif
                 </div>
 
