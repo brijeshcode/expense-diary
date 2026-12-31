@@ -7,6 +7,7 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GoalController;
 use App\Http\Controllers\HouseholdController;
+use App\Http\Controllers\ImportController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TransactionController;
 use Illuminate\Support\Facades\Route;
@@ -41,6 +42,16 @@ Route::middleware('auth')->group(function () {
     Route::post('/bills/{bill}/pay', [BillController::class, 'pay'])->name('bills.pay');
     Route::resource('goals', GoalController::class);
     Route::post('/goals/{goal}/contributions', [GoalController::class, 'contribute'])->name('goals.contribute');
+    Route::controller(ImportController::class)->prefix('import')->name('import.')->group(function () {
+        Route::get('/', 'create')->name('create');
+        Route::post('/', 'upload')->name('upload');
+        Route::get('/result', 'result')->name('result');
+        Route::get('/skipped', 'skipped')->name('skipped');
+        Route::get('/{id}/map', 'map')->name('map')->whereUuid('id');
+        Route::post('/{id}/map', 'saveMap')->name('map.save')->whereUuid('id');
+        Route::get('/{id}/categories', 'categories')->name('categories')->whereUuid('id');
+        Route::post('/{id}/run', 'run')->name('run')->whereUuid('id');
+    });
     // Must come before /family/{household}.
     Route::get('/family/dashboard', [DashboardController::class, 'family'])->name('family.dashboard');
     Route::get('/family/transactions', [TransactionController::class, 'family'])->name('transactions.family');
