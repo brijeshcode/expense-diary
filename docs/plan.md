@@ -24,4 +24,4 @@
 - [ ] Reports
 
 ## Phase 6: import
-- [ ] CSV import from Moneyview export
+- [x] CSV import from Moneyview export (format-tolerant: /import, column mapping, category/account matching, idempotent via import_hash)

@@ -16,7 +16,7 @@ class Transaction extends Model
 
     protected $fillable = [
         'type', 'scope', 'amount', 'date', 'account_id', 'to_account_id',
-        'category_id', 'household_id', 'created_by', 'description', 'note',
+        'category_id', 'household_id', 'created_by', 'description', 'note', 'import_hash',
     ];
 
     protected function casts(): array

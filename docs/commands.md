@@ -22,3 +22,8 @@ vendor/bin/pint         # format
 vendor/bin/pest
 vendor/bin/pest tests/Feature/HouseholdTest.php
 ```
+
+## Import
+```
+php artisan imports:prune   # delete uploaded import files older than 24h (scheduled daily)
+```
