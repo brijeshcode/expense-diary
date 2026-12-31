@@ -1,0 +1,5 @@
+Date,Amount,Type,Category,Description
+05/01/2024,100,Expense,Food,Good
+32/01/2024,100,Expense,Food,Bad date
+05/01/2024,abc,Expense,Food,Bad amount
+05/01/2024,100,Weird,Food,Bad type

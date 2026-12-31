@@ -1,0 +1,274 @@
+<?php
+
+use App\Actions\Import\CsvReader;
+use App\Actions\Import\ImportMapper;
+use App\Models\Account;
+use App\Models\Category;
+use App\Models\Household;
+use App\Models\Transaction;
+use App\Models\User;
+use App\Support\ImportStore;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+
+function csvFixture(string $name): string
+{
+    return file_get_contents(base_path("tests/fixtures/{$name}"));
+}
+
+function importUser(bool $family = false): array
+{
+    $user = User::factory()->create();
+    $household = null;
+    if ($family) {
+        $household = Household::factory()->create(['created_by' => $user->id]);
+        $household->users()->attach($user, ['role' => 'owner', 'joined_at' => now()]);
+    }
+
+    return [$user, $household];
+}
+
+// Runs upload -> map -> categories -> run for a fixture. Returns the import id.
+function uploadFixture($test, User $user, string $name, string $scope = 'personal', ?array $mapping = null, ?string $format = null): string
+{
+    $test->actingAs($user)->post('/import', ['file' => UploadedFile::fake()->createWithContent($name, csvFixture($name)), 'scope' => $scope]);
+    $id = collect(Storage::disk('local')->allFiles("imports/{$user->id}"))->first(fn ($f) => str_ends_with($f, '.csv'));
+    $id = basename($id, '.csv');
+
+    $csv = (new CsvReader)->read(csvFixture($name));
+    $mapper = new ImportMapper;
+    $mapping ??= $mapper->autoMap($csv['headers']);
+    $format ??= $mapper->detectDateFormat(array_column($csv['rows'], $mapping['date']));
+    $test->post("/import/{$id}/map", ['mapping' => $mapping, 'format' => $format])->assertRedirect("/import/{$id}/categories");
+
+    return $id;
+}
+
+beforeEach(fn () => Storage::fake('local'));
+
+// --- parsing ---------------------------------------------------------------
+
+it('reads BOM + semicolon files and quoted commas', function () {
+    $r = (new CsvReader)->read(csvFixture('bom_semicolon.csv'));
+    expect($r['headers'])->toBe(['Date', 'Amount', 'Type', 'Category', 'Place'])->and($r['rows'])->toHaveCount(2);
+
+    $q = (new CsvReader)->read(csvFixture('amount_type.csv'));
+    expect($q['rows'][0][5])->toBe('Lunch, with team')->and($q['rows'][0][1])->toBe('1,23,456.50');
+});
+
+it('auto-maps headers by alias, case-insensitively', function () {
+    $m = (new ImportMapper)->autoMap(['TXN DATE', 'Narration', 'Debit', 'credit', 'Payment Mode', 'Spend/Income', 'Remarks', 'Category']);
+    expect($m)->toMatchArray(['date' => 0, 'description' => 1, 'debit' => 2, 'credit' => 3, 'account' => 4, 'type' => 5, 'note' => 6, 'category' => 7, 'amount' => null]);
+});
+
+it('parses date formats and rejects impossible dates', function (string $value, string $format, ?string $expected) {
+    expect((new ImportMapper)->parseDate($value, $format))->toBe($expected);
+})->with([
+    ['05/01/2024', 'd/m/Y', '2024-01-05'],
+    ['5-1-2024', 'd-m-Y', '2024-01-05'],
+    ['5 Jan 2024', 'd M Y', '2024-01-05'],
+    ['2024-01-05 10:30:00', 'Y-m-d', '2024-01-05'],
+    ['05/01/24', 'd/m/y', '2024-01-05'],
+    ['01/25/2024', 'm/d/Y', '2024-01-25'],
+    ['32/01/2024', 'd/m/Y', null],
+    ['05/01/24', 'd/m/Y', null],
+    ['', 'd/m/Y', null],
+]);
+
+it('detects day-first for ambiguous dates and month-first only when forced by the data', function () {
+    $m = new ImportMapper;
+    expect($m->detectDateFormat(['01/02/2024', '03/04/2024']))->toBe('d/m/Y')
+        ->and($m->detectDateFormat(['01/25/2024', '03/04/2024']))->toBe('m/d/Y')
+        ->and($m->detectDateFormat(['2024-01-05']))->toBe('Y-m-d');
+});
+
+it('parses amounts with symbols, Indian grouping, sign and Dr/Cr', function (string $value, ?int $paise, bool $neg, bool $dr, bool $cr) {
+    expect((new ImportMapper)->parseAmount($value))->toBe(['paise' => $paise, 'negative' => $neg, 'dr' => $dr, 'cr' => $cr]);
+})->with([
+    ['₹1,23,456.50', 12345650, false, false, false],
+    ['-250', 25000, true, false, false],
+    ['250 Dr', 25000, false, true, false],
+    ['Rs. 99.5 Cr', 9950, false, false, true],
+    ['150,50', 15050, false, false, false],
+    ['abc', null, false, false, false],
+    ['1.234', null, false, false, false],
+]);
+
+it('infers types and skips transfers', function () {
+    $m = new ImportMapper;
+    expect($m->inferType('Spend'))->toBe('expense')->and($m->inferType('DR'))->toBe('expense')
+        ->and($m->inferType('Credit'))->toBe('income')->and($m->inferType('transfer'))->toBe('transfer')->and($m->inferType('x'))->toBeNull();
+
+    $rows = $m->parseRows([['05/01/2024', '10', 'Transfer']], ['date' => 0, 'amount' => 1, 'type' => 2], 'd/m/Y');
+    expect($rows[0]['error'])->toBe('Transfers are not imported');
+});
+
+it('derives type from sign, Dr/Cr and debit/credit columns', function () {
+    $m = new ImportMapper;
+    $one = fn ($amt) => $m->parseRows([['05/01/2024', $amt]], ['date' => 0, 'amount' => 1], 'd/m/Y')[0]['data']['type'];
+    expect($one('-10'))->toBe('expense')->and($one('10 Dr'))->toBe('expense')->and($one('10 Cr'))->toBe('income');
+
+    $two = $m->parseRows([['05/01/2024', '5', ''], ['05/01/2024', '', '7']], ['date' => 0, 'debit' => 1, 'credit' => 2], 'd/m/Y');
+    expect($two[0]['data']['type'])->toBe('expense')->and($two[1]['data']['type'])->toBe('income')->and($two[1]['data']['amount'])->toBe(700);
+});
+
+// --- flow ------------------------------------------------------------------
+
+it('imports amount + type file with category auto-match and creation', function () {
+    [$user] = importUser();
+    $food = Category::factory()->create(['user_id' => $user->id, 'name' => 'Food and Dining', 'type' => 'expense']);
+    $hdfc = makeAccount($user);
+    $hdfc->update(['name' => 'hdfc']);
+
+    $id = uploadFixture($this, $user, 'amount_type.csv');
+    $this->get("/import/{$id}/categories")->assertOk()->assertSee('Food &amp; Dining', false)->assertSee('Create new category');
+
+    $this->post("/import/{$id}/run")->assertRedirect('/import/result');
+
+    $t = Transaction::orderBy('id')->get();
+    expect($t)->toHaveCount(2)
+        ->and($t[0]->amount)->toBe(12345650)->and($t[0]->category_id)->toBe($food->id)->and($t[0]->account_id)->toBe($hdfc->id)
+        ->and($t[0]->description)->toBe('Lunch, with team')->and($t[0]->created_by)->toBe($user->id)->and($t[0]->scope->value)->toBe('personal')
+        ->and($t[1]->type->value)->toBe('income');
+    $salary = Category::firstWhere('name', 'Salary');
+    expect($salary->icon)->toBe('circle')->and($salary->is_quick)->toBeFalse()->and($salary->user_id)->toBe($user->id)->and($salary->type->value)->toBe('income');
+    expect(Storage::disk('local')->allFiles("imports/{$user->id}"))->toBe([]);
+
+    $this->get('/import/result')->assertOk()->assertSee('2 imported')->assertSee('Transfers are not imported');
+    $this->get('/import/skipped')->assertOk()->assertDownload('skipped-rows.csv');
+});
+
+it('imports debit/credit columns', function () {
+    [$user] = importUser();
+    $id = uploadFixture($this, $user, 'debit_credit.csv');
+    $this->post("/import/{$id}/run");
+
+    expect(Transaction::where('type', 'expense')->value('amount'))->toBe(120000)
+        ->and(Transaction::where('type', 'income')->value('amount'))->toBe(30000);
+});
+
+it('imports BOM + semicolon file with decimal commas', function () {
+    [$user] = importUser();
+    $id = uploadFixture($this, $user, 'bom_semicolon.csv');
+    $this->post("/import/{$id}/run");
+
+    expect(Transaction::orderBy('id')->pluck('amount')->all())->toBe([15050, 7500])
+        ->and(Transaction::first()->description)->toBe('Cafe');
+});
+
+it('is idempotent on re-import and keeps genuine repeats within one file', function () {
+    [$user] = importUser();
+    $id = uploadFixture($this, $user, 'bom_semicolon.csv');
+    $this->post("/import/{$id}/run");
+    $id2 = uploadFixture($this, $user, 'bom_semicolon.csv');
+    $this->post("/import/{$id2}/run");
+
+    expect(Transaction::count())->toBe(2);
+    expect(session('import_result.skipped'))->toHaveCount(2)->and(session('import_result.skipped.0.reason'))->toContain('Duplicate');
+});
+
+it('keeps identical rows within one file as separate transactions', function () {
+    [$user] = importUser();
+    $csv = "Date,Amount,Description\n05/01/2024,10,Tea\n05/01/2024,10,Tea\n";
+    $this->actingAs($user)->post('/import', ['file' => UploadedFile::fake()->createWithContent('a.csv', $csv), 'scope' => 'personal']);
+    $id = basename(Storage::disk('local')->allFiles("imports/{$user->id}")[0], '.csv');
+    $this->post("/import/{$id}/map", ['mapping' => ['date' => 0, 'amount' => 1, 'description' => 2], 'format' => 'd/m/Y']);
+    $this->post("/import/{$id}/run");
+
+    expect(Transaction::count())->toBe(2);
+});
+
+it('reports invalid rows with row numbers and reasons', function () {
+    [$user] = importUser();
+    $id = uploadFixture($this, $user, 'invalid_rows.csv');
+    $this->post("/import/{$id}/run");
+
+    expect(Transaction::count())->toBe(1)
+        ->and(session('import_result.skipped'))->toBe([
+            ['row' => 3, 'reason' => 'Invalid date "32/01/2024"'],
+            ['row' => 4, 'reason' => 'Invalid amount "abc"'],
+            ['row' => 5, 'reason' => 'Unknown type "Weird"'],
+        ]);
+});
+
+it('matches accounts by name, creates on request, never uses others accounts', function () {
+    [$user] = importUser();
+    [$other] = importUser();
+    $theirs = Account::factory()->create(['user_id' => $other->id, 'name' => 'HDFC']);
+    $mine = Account::factory()->create(['user_id' => $user->id, 'name' => 'Hdfc']);
+
+    $id = uploadFixture($this, $user, 'amount_type.csv');
+    $this->post("/import/{$id}/run", ['accounts' => ['0' => 'create']]);
+    expect(Account::where('user_id', $user->id)->count())->toBe(2)
+        ->and(Transaction::first()->account_id)->not->toBe($theirs->id);
+
+    $id2 = uploadFixture($this, $user, 'amount_type.csv');
+    $this->post("/import/{$id2}/run", ['accounts' => ['0' => (string) $theirs->id]])->assertSessionHasErrors('accounts');
+    expect($mine->fresh()->name)->toBe('Hdfc');
+});
+
+it('rejects another users category and wrong-type category choices', function () {
+    [$user] = importUser();
+    [$other] = importUser();
+    $theirs = Category::factory()->create(['user_id' => $other->id, 'name' => 'Food', 'type' => 'expense']);
+    $income = Category::factory()->create(['user_id' => $user->id, 'name' => 'Pay', 'type' => 'income']);
+
+    $id = uploadFixture($this, $user, 'bom_semicolon.csv');
+    $this->post("/import/{$id}/run", ['categories' => ['0' => (string) $theirs->id]])->assertSessionHasErrors('categories');
+    $this->post("/import/{$id}/run", ['categories' => ['0' => (string) $income->id]])->assertSessionHasErrors('categories');
+    expect(Transaction::count())->toBe(0)->and(Category::where('name', 'Food')->where('user_id', $user->id)->exists())->toBeFalse();
+});
+
+it('imports family scope only for members and uses family categories', function () {
+    [$user, $household] = importUser(true);
+    $fam = Category::factory()->create(['user_id' => null, 'household_id' => $household->id, 'name' => 'Food', 'type' => 'expense']);
+    Category::factory()->create(['user_id' => $user->id, 'name' => 'Food', 'type' => 'expense']);
+
+    $id = uploadFixture($this, $user, 'bom_semicolon.csv', 'family');
+    $this->post("/import/{$id}/run");
+
+    expect(Transaction::where('scope', 'family')->where('household_id', $household->id)->where('category_id', $fam->id)->count())->toBe(2)
+        ->and(Transaction::first()->created_by)->toBe($user->id);
+});
+
+it('rejects family import for non-members, at upload and at run', function () {
+    [$user] = importUser();
+    $this->actingAs($user)->post('/import', ['file' => UploadedFile::fake()->createWithContent('a.csv', csvFixture('bom_semicolon.csv')), 'scope' => 'family'])
+        ->assertSessionHasErrors('scope');
+
+    $id = uploadFixture($this, $user, 'bom_semicolon.csv');
+    ImportStore::saveMeta($user->id, $id, ['scope' => 'family'] + ImportStore::meta($user->id, $id));
+    $this->post("/import/{$id}/run")->assertSessionHasErrors('scope');
+    expect(Transaction::count())->toBe(0);
+});
+
+it('does not let another user open or run someones import', function () {
+    [$user] = importUser();
+    [$other] = importUser();
+    $id = uploadFixture($this, $user, 'bom_semicolon.csv');
+
+    $this->actingAs($other)->get("/import/{$id}/map")->assertNotFound();
+    $this->post("/import/{$id}/run")->assertNotFound();
+});
+
+it('requires a date and an amount column, and a csv file', function () {
+    [$user] = importUser();
+    $this->actingAs($user)->post('/import', ['file' => UploadedFile::fake()->create('a.pdf', 10), 'scope' => 'personal'])->assertSessionHasErrors('file');
+
+    $id = uploadFixture($this, $user, 'bom_semicolon.csv');
+    $this->post("/import/{$id}/map", ['mapping' => ['date' => '0'], 'format' => 'd/m/Y'])->assertSessionHasErrors('mapping.amount');
+    $this->post("/import/{$id}/map", ['mapping' => ['amount' => '1'], 'format' => 'd/m/Y'])->assertSessionHasErrors('mapping.date');
+});
+
+it('deletes the stored file after import and prunes files older than a day', function () {
+    [$user] = importUser();
+    $old = ImportStore::put($user->id, 'x');
+    touch(Storage::disk('local')->path("imports/{$user->id}/{$old}.csv"), now()->subDays(2)->getTimestamp());
+
+    $fresh = ImportStore::put($user->id, 'y'); // put() prunes
+    expect(ImportStore::exists($user->id, $old))->toBeFalse()->and(ImportStore::exists($user->id, $fresh))->toBeTrue();
+
+    touch(Storage::disk('local')->path("imports/{$user->id}/{$fresh}.csv"), now()->subDays(2)->getTimestamp());
+    $this->artisan('imports:prune')->assertSuccessful();
+    expect(ImportStore::exists($user->id, $fresh))->toBeFalse();
+});
