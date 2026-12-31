@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Actions\Transaction\ListTransactions;
 use App\Actions\Transaction\SaveTransaction;
+use App\Actions\Transaction\SuggestDescriptions;
 use App\Http\Requests\TransactionRequest;
 use App\Models\Transaction;
 use App\Support\Money;
 use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -37,6 +39,15 @@ class TransactionController extends Controller
         return view('transactions.index', $list->handle($request->user(), 'family', $month) + [
             'scope' => 'family', 'month' => $month, 'accounts' => collect(), 'household' => $household,
         ]);
+    }
+
+    // JSON for the description autocomplete; scoped to the caller's own / household transactions.
+    public function suggestions(Request $request, SuggestDescriptions $action): JsonResponse
+    {
+        $type = $request->query('type') === 'income' ? 'income' : 'expense';
+        $scope = $request->query('scope') === 'family' ? 'family' : 'personal';
+
+        return response()->json($action->handle($request->user(), $scope, $type, (string) $request->query('q')));
     }
 
     public function create(Request $request): View

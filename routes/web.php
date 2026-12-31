@@ -23,7 +23,9 @@ require __DIR__.'/auth.php';
 
 Route::middleware('auth')->group(function () {
     Route::resource('accounts', AccountController::class)->except('show');
+    Route::patch('/categories/{category}/quick', [CategoryController::class, 'toggleQuick'])->name('categories.quick');
     Route::resource('categories', CategoryController::class)->except('show');
+    Route::get('/transactions/suggestions', [TransactionController::class, 'suggestions'])->name('transactions.suggestions');
     Route::resource('transactions', TransactionController::class)->only(['create', 'store', 'edit', 'update', 'destroy']);
     // Must come before /family/{household}.
     Route::get('/family/transactions', [TransactionController::class, 'family'])->name('transactions.family');

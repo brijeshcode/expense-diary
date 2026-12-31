@@ -29,6 +29,7 @@ class TransactionRequest extends FormRequest
             'account_id' => ['nullable', 'integer'],
             'to_account_id' => ['nullable', 'integer'],
             'category_id' => ['nullable', 'integer'],
+            'description' => ['nullable', 'string', 'max:120'],
             'note' => ['nullable', 'string', 'max:255'],
         ];
     }

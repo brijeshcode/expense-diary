@@ -192,3 +192,64 @@ it('still requires both accounts for a transfer', function () {
     $this->actingAs($user)->post('/transactions', txnData(['type' => 'transfer']))->assertSessionHasErrors('account_id');
     $this->actingAs($user)->post('/transactions', txnData(['type' => 'transfer', 'account_id' => $acc->id]))->assertSessionHasErrors('to_account_id');
 });
+
+it('rejects archived accounts for new transactions', function () {
+    $user = User::factory()->create();
+    $archived = makeAccount($user);
+    $archived->update(['archived' => true]);
+    $ok = makeAccount($user);
+    $cat = makeCategory($user);
+
+    $this->actingAs($user)->post('/transactions', txnData(['account_id' => $archived->id, 'category_id' => $cat->id]))->assertSessionHasErrors('account_id');
+    $this->actingAs($user)->post('/transactions', txnData(['type' => 'transfer', 'account_id' => $ok->id, 'to_account_id' => $archived->id]))->assertSessionHasErrors('to_account_id');
+    expect(Transaction::count())->toBe(0);
+});
+
+it('stores a description', function () {
+    $user = User::factory()->create();
+    $cat = makeCategory($user);
+
+    $this->actingAs($user)->post('/transactions', txnData(['category_id' => $cat->id, 'description' => 'Big Bazaar']))->assertRedirect();
+    expect(Transaction::first()->description)->toBe('Big Bazaar');
+    $this->actingAs($user)->post('/transactions', txnData(['category_id' => $cat->id, 'description' => str_repeat('a', 121)]))->assertSessionHasErrors('description');
+});
+
+it('requires two accounts for a transfer and disables the tab otherwise', function () {
+    $user = User::factory()->create();
+    $one = makeAccount($user);
+
+    $this->actingAs($user)->get('/transactions/create')->assertSee('Add two accounts to transfer');
+    $this->actingAs($user)->post('/transactions', txnData(['type' => 'transfer', 'account_id' => $one->id]))->assertSessionHasErrors('to_account_id');
+
+    makeAccount($user);
+    $this->actingAs($user)->get('/transactions/create')->assertDontSee('Add two accounts to transfer');
+});
+
+it('suggests only own past descriptions with their last category', function () {
+    $user = User::factory()->create();
+    $other = User::factory()->create();
+    $food = makeCategory($user);
+    $mine = fn (array $o) => makeTxn($o + ['created_by' => $user->id, 'category_id' => $food->id, 'type' => 'expense', 'scope' => 'personal']);
+    $mine(['description' => 'Big Bazaar', 'date' => now()->subDay()]);
+    $mine(['description' => 'Big Bazaar', 'date' => now()]);
+    $mine(['description' => 'Bigfoot Cafe']);
+    makeTxn(['created_by' => $other->id, 'category_id' => makeCategory($other)->id, 'type' => 'expense', 'scope' => 'personal', 'description' => 'Big Secret']);
+
+    $res = $this->actingAs($user)->getJson('/transactions/suggestions?q=big&scope=personal&type=expense')->assertOk();
+    expect(collect($res->json())->pluck('description')->sort()->values()->all())->toBe(['Big Bazaar', 'Bigfoot Cafe'])
+        ->and($res->json('0.category_id'))->toBe($food->id);
+    $this->actingAs($user)->getJson('/transactions/suggestions?q=big&scope=family&type=expense')->assertOk()->assertExactJson([]);
+});
+
+it('does not leak other households descriptions', function () {
+    [$h1, $a, $b] = makeFamily();
+    [$h2, $c] = makeFamily(1);
+    $mk = fn ($h, $u, $d) => makeTxn(['created_by' => $u->id, 'household_id' => $h->id, 'category_id' => makeCategory($h)->id, 'type' => 'expense', 'scope' => 'family', 'description' => $d]);
+    $mk($h1, $b, 'Shared Mart');
+    $mk($h2, $c, 'Shared Secret');
+    makeTxn(['created_by' => $b->id, 'category_id' => makeCategory($b)->id, 'type' => 'expense', 'scope' => 'personal', 'description' => 'Shared Private']);
+
+    $res = $this->actingAs($a)->getJson('/transactions/suggestions?q=shared&scope=family&type=expense')->assertOk();
+    expect(collect($res->json())->pluck('description')->all())->toBe(['Shared Mart']);
+    $this->actingAs($a)->getJson('/transactions/suggestions?q=shared&scope=personal&type=expense')->assertExactJson([]);
+});

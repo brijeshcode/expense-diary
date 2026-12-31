@@ -3,6 +3,7 @@
 use App\Models\Account;
 use App\Models\Category;
 use App\Models\Household;
+use App\Models\Transaction;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -85,4 +86,9 @@ function makeFamily(int $members = 2): array
 function txnData(array $overrides = []): array
 {
     return array_merge(['type' => 'expense', 'scope' => 'personal', 'amount' => '100.00', 'date' => now()->toDateString(), 'note' => null], $overrides);
+}
+
+function makeTxn(array $o): Transaction
+{
+    return Transaction::create($o + ['type' => 'expense', 'scope' => 'personal', 'amount' => 10000, 'date' => now()->toDateString()]);
 }

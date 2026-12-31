@@ -11,11 +11,11 @@ class Category extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['user_id', 'household_id', 'name', 'type', 'icon', 'color'];
+    protected $fillable = ['user_id', 'household_id', 'name', 'type', 'icon', 'color', 'is_quick'];
 
     protected function casts(): array
     {
-        return ['type' => CategoryType::class];
+        return ['type' => CategoryType::class, 'is_quick' => 'boolean'];
     }
 
     public function transactions(): HasMany
