@@ -17,7 +17,7 @@ class SaveCategory
         $fields = ['name' => $data['name'], 'type' => $data['type'], 'icon' => $data['icon'], 'color' => $data['color']];
 
         if ($category) {
-            $category->update($fields);
+            $category->update($fields + (isset($data['is_quick']) ? ['is_quick' => (bool) $data['is_quick']] : []));
 
             return $category;
         }
@@ -26,9 +26,9 @@ class SaveCategory
             $household = $user->household()
                 ?? throw ValidationException::withMessages(['scope' => 'Join a family group first.']);
 
-            return Category::create($fields + ['household_id' => $household->id]);
+            return Category::create($fields + ['household_id' => $household->id, 'is_quick' => (bool) ($data['is_quick'] ?? true)]);
         }
 
-        return Category::create($fields + ['user_id' => $user->id]);
+        return Category::create($fields + ['user_id' => $user->id, 'is_quick' => (bool) ($data['is_quick'] ?? true)]);
     }
 }

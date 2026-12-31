@@ -14,6 +14,9 @@
                             <li class="flex items-center gap-3 py-2">
                                 <x-icon-badge :icon="$category->icon" :color="$category->color" size="sm" />
                                 <a href="{{ route('categories.edit', $category) }}" class="flex-1 text-gray-900">{{ $category->name }}</a>
+                                <form method="POST" action="{{ route('categories.quick', $category) }}">@csrf @method('PATCH')
+                                    <button class="rounded-full px-2 py-0.5 text-xs {{ $category->is_quick ? 'bg-indigo-100 text-indigo-700' : 'bg-gray-100 text-gray-500' }}" title="Show in the quick grid">Quick {{ $category->is_quick ? 'on' : 'off' }}</button>
+                                </form>
                             </li>
                         @endforeach
                     </ul>

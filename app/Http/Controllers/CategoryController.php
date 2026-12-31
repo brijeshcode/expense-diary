@@ -55,6 +55,14 @@ class CategoryController extends Controller
         return redirect()->route('categories.index');
     }
 
+    public function toggleQuick(Category $category): RedirectResponse
+    {
+        $this->authorize('manage', $category);
+        $category->update(['is_quick' => ! $category->is_quick]);
+
+        return back();
+    }
+
     public function destroy(Category $category, DeleteCategory $action): RedirectResponse
     {
         $this->authorize('manage', $category);

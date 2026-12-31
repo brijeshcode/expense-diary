@@ -2,10 +2,10 @@
 @php
     $t = $transaction;
     $isTransfer = $t->type->value === 'transfer';
-    $title = $isTransfer ? 'Transfer' : $t->category->name;
+    $title = $isTransfer ? 'Transfer' : ($t->description ?: $t->category->name);
     $subtitle = $isTransfer
         ? $t->account->name.' → '.$t->toAccount->name
-        : ($t->account?->name ?? 'No account').($showCreator ? ' · added by '.$t->creator->name : '');
+        : $t->category->name.' · '.($t->account?->name ?? 'No account').($showCreator ? ' · added by '.$t->creator->name : '');
     $canEdit = auth()->user()->can('manage', $t);
 @endphp
 @if ($canEdit)<a href="{{ route('transactions.edit', $t) }}" class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50">@else<div class="flex items-center gap-3 px-4 py-3">@endif

@@ -2,6 +2,8 @@
     $isEdit = $transaction->exists;
     $selectedAccount = old('account_id', $transaction->account_id);
     $selectedTo = old('to_account_id', $transaction->to_account_id);
+    $selectedCategory = $personalCategories->merge($familyCategories)->firstWhere('id', (int) old('category_id', $transaction->category_id));
+    $canTransfer = $accounts->count() >= 2;
 @endphp
 <x-app-layout>
     <x-slot name="header"><h2 class="font-semibold text-xl text-gray-800">{{ $isEdit ? __('Edit transaction') : __('Add transaction') }}</h2></x-slot>
@@ -9,13 +11,23 @@
     <div class="py-4 max-w-xl mx-auto sm:px-6 lg:px-8 space-y-4">
         <x-card>
             <form method="POST" action="{{ $isEdit ? route('transactions.update', $transaction) : route('transactions.store') }}" class="space-y-4"
-                x-data="{ type: @js(old('type', $transaction->type->value)), scope: @js(old('scope', $transaction->scope->value)), categoryId: @js((string) old('category_id', $transaction->category_id)) }"
+                x-data="{ type: @js(old('type', $transaction->type->value)), scope: @js(old('scope', $transaction->scope->value)), categoryId: @js((string) old('category_id', $transaction->category_id)), more: @js((bool) ($selectedCategory && ! $selectedCategory->is_quick)), q: '', description: @js(old('description', $transaction->description) ?? ''), sugg: [], timer: null,
+                    search() {
+                        clearTimeout(this.timer);
+                        if (this.description.trim().length < 2) { this.sugg = []; return; }
+                        this.timer = setTimeout(async () => {
+                            const r = await fetch(@js(route('transactions.suggestions')) + '?' + new URLSearchParams({ q: this.description.trim(), scope: this.scope, type: this.type }), { headers: { Accept: 'application/json' } });
+                            this.sugg = r.ok ? await r.json() : [];
+                        }, 250);
+                    },
+                    pick(s) { this.description = s.description; this.categoryId = String(s.category_id); this.sugg = []; } }"
                 x-init="$watch('type', () => categoryId = ''); $watch('scope', () => categoryId = '')"
                 x-effect="if (type === 'transfer') scope = 'personal'">
                 @csrf
                 @if ($isEdit) @method('PUT') @endif
 
-                <x-segmented name="type" model="type" :options="['expense' => 'Expense', 'income' => 'Income', 'transfer' => 'Transfer']" />
+                <x-segmented name="type" model="type" :options="['expense' => 'Expense', 'income' => 'Income', 'transfer' => 'Transfer']" :disabled="$canTransfer ? [] : ['transfer']" />
+                @unless ($canTransfer)<p class="-mt-2 text-xs text-gray-500">Add two accounts to transfer</p>@endunless
 
                 <div>
                     <x-input-label for="amount" value="Amount (₹)" />
@@ -34,12 +46,29 @@
                     <x-input-error :messages="$errors->get('scope')" />
                 </div>
 
+                <div x-show="type !== 'transfer'" class="relative" @click.outside="sugg = []">
+                    <x-input-label for="description"><span x-text="type === 'income' ? 'Received from?' : 'Where did you spend?'">Where did you spend?</span></x-input-label>
+                    <x-text-input id="description" name="description" class="mt-1 block w-full" maxlength="120" autocomplete="off" x-model="description" @input="search()" />
+                    <ul x-show="sugg.length" x-cloak class="absolute z-10 mt-1 w-full divide-y rounded-md border bg-white shadow">
+                        <template x-for="s in sugg" :key="s.description">
+                            <li><button type="button" @click="pick(s)" class="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm hover:bg-gray-50">
+                                <span class="truncate text-gray-900" x-text="s.description"></span><span class="shrink-0 text-xs text-gray-500" x-text="s.category_name"></span>
+                            </button></li>
+                        </template>
+                    </ul>
+                    <x-input-error :messages="$errors->get('description')" class="mt-1" />
+                </div>
+
                 <div x-show="type !== 'transfer'">
-                    <x-input-label value="Category" class="mb-2" />
+                    <div class="mb-2 flex items-center justify-between gap-2">
+                        <x-input-label value="Category" />
+                        <input type="search" x-model="q" placeholder="Search" class="w-32 rounded-md border-gray-300 px-2 py-1 text-xs">
+                    </div>
                     <div class="grid grid-cols-4 gap-2 sm:grid-cols-5">
                         <x-category-picker :categories="$personalCategories" scope="personal" />
                         <x-category-picker :categories="$familyCategories" scope="family" />
                     </div>
+                    <button type="button" x-show="! q" @click="more = ! more" class="mt-2 text-sm font-medium text-indigo-600" x-text="more ? 'Less' : 'More'">More</button>
                     <input type="hidden" name="category_id" :value="categoryId" :disabled="type === 'transfer'">
                     <x-input-error :messages="$errors->get('category_id')" class="mt-1" />
                 </div>
@@ -47,7 +76,7 @@
                 <div>
                     <x-input-label for="account_id"><span x-text="type === 'transfer' ? 'From account' : 'Account'">Account</span></x-input-label>
                     <x-select-input id="account_id" name="account_id" class="mt-1" x-bind:required="type === 'transfer'">
-                        <option value="" x-show="type !== 'transfer'">No account</option>
+                        <template x-if="type !== 'transfer'"><option value="">No account</option></template>
                         @foreach ($accounts as $account)
                             <option value="{{ $account->id }}" @selected((int) $selectedAccount === $account->id)>{{ $account->name }}</option>
                         @endforeach

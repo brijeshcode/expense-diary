@@ -17,7 +17,7 @@ class SaveTransaction
      * accounts must be the user's own, the household comes from membership, and the
      * category must belong to the scope (personal -> the user, family -> the household).
      *
-     * @param  array{type:string,scope:string,amount:int,date:string,account_id?:?int,to_account_id?:?int,category_id?:?int,note?:?string}  $data
+     * @param  array{type:string,scope:string,amount:int,date:string,account_id?:?int,to_account_id?:?int,category_id?:?int,description?:?string,note?:?string}  $data
      */
     public function handle(User $user, array $data, ?Transaction $transaction = null): Transaction
     {
@@ -31,18 +31,18 @@ class SaveTransaction
         if ($type === TransactionType::Transfer && ! $accountId) {
             $this->fail('account_id', 'Choose one of your own accounts.');
         }
-        if ($accountId && ! $this->ownsAccount($user, $accountId)) {
-            $this->fail('account_id', 'Choose one of your own accounts.');
+        if ($accountId && ! $this->ownsAccount($user, $accountId, $transaction === null)) {
+            $this->fail('account_id', 'Choose one of your own active accounts.');
         }
 
         $fields = [
             'type' => $type, 'scope' => $scope, 'amount' => $data['amount'], 'date' => $data['date'],
-            'account_id' => $accountId, 'note' => $data['note'] ?? null,
+            'account_id' => $accountId, 'description' => filled($data['description'] ?? null) ? trim($data['description']) : null, 'note' => $data['note'] ?? null,
             'to_account_id' => null, 'category_id' => null, 'household_id' => null,
         ];
 
         if ($type === TransactionType::Transfer) {
-            $fields['to_account_id'] = $this->transferTarget($user, $scope, $data, $accountId);
+            $fields['to_account_id'] = $this->transferTarget($user, $scope, $data, $accountId, $transaction === null);
         } else {
             $fields = $this->withCategoryAndHousehold($fields, $user, $scope, $type, $data['category_id'] ?? null);
         }
@@ -56,13 +56,13 @@ class SaveTransaction
         return Transaction::create($fields + ['created_by' => $user->id]);
     }
 
-    private function transferTarget(User $user, TransactionScope $scope, array $data, ?int $accountId): int
+    private function transferTarget(User $user, TransactionScope $scope, array $data, ?int $accountId, bool $activeOnly): int
     {
         if ($scope !== TransactionScope::Personal) {
             $this->fail('scope', 'Transfers are personal only.');
         }
         $to = $data['to_account_id'] ?? null;
-        if (! $to || ! $this->ownsAccount($user, $to)) {
+        if (! $to || ! $this->ownsAccount($user, $to, $activeOnly)) {
             $this->fail('to_account_id', 'Choose one of your own accounts to transfer to.');
         }
         if ((int) $to === (int) $accountId) {
@@ -94,9 +94,10 @@ class SaveTransaction
         return $fields;
     }
 
-    private function ownsAccount(User $user, int $accountId): bool
+    private function ownsAccount(User $user, int $accountId, bool $activeOnly = false): bool
     {
-        return Account::whereKey($accountId)->where('user_id', $user->id)->exists();
+        return Account::whereKey($accountId)->where('user_id', $user->id)
+            ->when($activeOnly, fn ($q) => $q->where('archived', false))->exists();
     }
 
     private function fail(string $field, string $message): never

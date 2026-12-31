@@ -36,6 +36,9 @@
                 <div><x-input-label value="Icon" class="mb-2" /><x-icon-picker /></div>
                 <x-input-error :messages="$errors->get('icon')" /><x-input-error :messages="$errors->get('color')" />
 
+                <input type="hidden" name="is_quick" value="0">
+                <label class="flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" name="is_quick" value="1" class="rounded border-gray-300" @checked(old('is_quick', $category->exists ? $category->is_quick : true))> Show in quick categories</label>
+
                 <x-primary-button>Save</x-primary-button>
             </form>
         </x-card>

@@ -29,6 +29,7 @@ return new class extends Migration
             $table->enum('type', ['expense', 'income']);
             $table->string('icon', 40);
             $table->string('color', 7);
+            $table->boolean('is_quick')->default(true);
             $table->timestamps();
         });
 
@@ -43,6 +44,7 @@ return new class extends Migration
             $table->foreignId('category_id')->nullable()->constrained()->cascadeOnDelete();
             $table->foreignId('household_id')->nullable()->constrained()->cascadeOnDelete();
             $table->foreignId('created_by')->constrained('users')->cascadeOnDelete();
+            $table->string('description', 120)->nullable();
             $table->string('note', 255)->nullable();
             $table->timestamps();
             $table->index(['created_by', 'scope', 'date']);
