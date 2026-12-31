@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\TransactionScope;
 use App\Enums\TransactionType;
+use App\Support\Period;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -73,5 +74,10 @@ class Transaction extends Model
     public function scopeInMonth(Builder $query, CarbonInterface $month): void
     {
         $query->whereDate('date', '>=', $month->copy()->startOfMonth())->whereDate('date', '<=', $month->copy()->endOfMonth());
+    }
+
+    public function scopeInPeriod(Builder $query, Period $period): void
+    {
+        $query->whereDate('date', '>=', $period->from)->whereDate('date', '<=', $period->to);
     }
 }

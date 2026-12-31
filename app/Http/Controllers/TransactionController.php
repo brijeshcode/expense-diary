@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Transaction\ExportTransactions;
 use App\Actions\Transaction\ListTransactions;
 use App\Actions\Transaction\SaveTransaction;
 use App\Actions\Transaction\SuggestDescriptions;
+use App\Http\Requests\TransactionFilterRequest;
 use App\Http\Requests\TransactionRequest;
 use App\Models\Transaction;
 use App\Support\Money;
@@ -12,32 +14,39 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class TransactionController extends Controller
 {
     // "My Money": personal transactions plus the user's own accounts.
-    public function index(Request $request, ListTransactions $list): View
+    public function index(TransactionFilterRequest $request, ListTransactions $list): View
     {
-        $month = $this->month($request);
-        $accounts = $request->user()->accounts()->where('archived', false)->orderBy('name')->get();
-
-        return view('transactions.index', $list->handle($request->user(), 'personal', $month) + [
-            'scope' => 'personal', 'month' => $month, 'accounts' => $accounts, 'household' => null,
-        ]);
+        return $this->list($request, $list, 'personal');
     }
 
     // "Family": the household's transactions. The household comes from membership, never from the URL.
-    public function family(Request $request, ListTransactions $list): View|RedirectResponse
+    public function family(TransactionFilterRequest $request, ListTransactions $list): View|RedirectResponse
     {
-        $household = $request->user()->household();
-        if (! $household) {
+        return $request->user()->household() ? $this->list($request, $list, 'family') : redirect()->route('household.index');
+    }
+
+    // CSV of the current filtered list; ?scope=family needs a household.
+    public function export(TransactionFilterRequest $request, ExportTransactions $export): StreamedResponse|RedirectResponse
+    {
+        $scope = $request->query('scope') === 'family' ? 'family' : 'personal';
+        if ($scope === 'family' && ! $request->user()->household()) {
             return redirect()->route('household.index');
         }
-        $month = $this->month($request);
+        $period = $request->period();
+        $range = $period->kind === 'all' ? 'all' : $period->from->toDateString().'-'.$period->to->toDateString();
 
-        return view('transactions.index', $list->handle($request->user(), 'family', $month) + [
-            'scope' => 'family', 'month' => $month, 'accounts' => collect(), 'household' => $household,
-        ]);
+        return response()->streamDownload(function () use ($export, $request, $scope, $period) {
+            $out = fopen('php://output', 'w');
+            foreach ($export->rows($request->user(), $scope, $period, $request->filters()) as $row) {
+                fputcsv($out, $row, ',', '"', '');
+            }
+            fclose($out);
+        }, "transactions-{$scope}-{$range}.csv", ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     // JSON for the description autocomplete; scoped to the caller's own / household transactions.
@@ -84,6 +93,23 @@ class TransactionController extends Controller
         $transaction->delete();
 
         return $this->backToList($transaction);
+    }
+
+    private function list(TransactionFilterRequest $request, ListTransactions $list, string $scope): View
+    {
+        $user = $request->user();
+        $household = $user->household();
+        $filters = $request->filters();
+        $period = $request->period();
+
+        return view('transactions.index', $list->handle($user, $scope, $period, $filters) + [
+            'scope' => $scope, 'period' => $period, 'filters' => $filters,
+            'accounts' => $scope === 'personal' ? $user->accounts()->where('archived', false)->orderBy('name')->get() : collect(),
+            'household' => $scope === 'family' ? $household : null,
+            'filterAccounts' => $user->accounts()->orderBy('name')->get(),
+            'filterCategories' => $user->holderFor($scope)->categories()->orderBy('name')->get(),
+            'members' => $scope === 'family' ? $household->users()->orderBy('name')->get() : collect(),
+        ]);
     }
 
     private function form(Request $request, Transaction $transaction): View

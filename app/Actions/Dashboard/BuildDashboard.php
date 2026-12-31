@@ -5,18 +5,18 @@ namespace App\Actions\Dashboard;
 use App\Actions\Bill\DueBills;
 use App\Actions\Goal\ListGoals;
 use App\Enums\TransactionType;
-use App\Models\Category;
 use App\Models\CategoryBudget;
 use App\Models\Household;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Support\Money;
+use App\Support\Period;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 
 class BuildDashboard
 {
-    public function __construct(private MonthlySpend $series, private DueBills $bills, private ListGoals $goals) {}
+    public function __construct(private PeriodSpend $series, private SpendAreas $areas, private DueBills $bills, private ListGoals $goals) {}
 
     /**
      * Everything the dashboard shows for a scope ("personal" or "family") and month. Money is paise;
@@ -40,11 +40,11 @@ class BuildDashboard
             'balance' => $scope === 'personal'
                 ? $user->accounts()->where('archived', false)->get()->sum(fn ($a) => $a->balance())
                 : null,
-            'series' => $this->series->handle($expenses(), $month),
+            'series' => $this->series->handle($expenses(), Period::month($month)),
             'latest' => Transaction::query()->inScope($user, $scope)->inMonth($month)
                 ->with(['category', 'account', 'toAccount', 'creator'])
                 ->orderByDesc('date')->orderByDesc('id')->limit(3)->get(),
-            'areas' => $this->areas($expenses(), $month, $spent),
+            'areas' => $this->areas->handle($expenses(), Period::month($month), $spent),
             'alerts' => $holder ? $this->alerts($holder, $expenses(), $month) : [],
             'billsDue' => $this->bills->thisMonth($user, $scope),
             'upcomingBills' => $holder ? $this->bills->active($user, $scope)->take(3) : collect(),
@@ -65,29 +65,6 @@ class BuildDashboard
             $month->gt($current) => $month->daysInMonth,
             default => $month->daysInMonth - $today->day + 1,
         };
-    }
-
-    /** Spend per expense category, biggest first, with share and increase over the previous month. */
-    private function areas(Builder $expenses, CarbonInterface $month, int $spent): array
-    {
-        $totals = fn (CarbonInterface $m) => (clone $expenses)->inMonth($m)->whereNotNull('category_id')
-            ->selectRaw('category_id, sum(amount) as total')->groupBy('category_id')->pluck('total', 'category_id');
-        $now = $totals($month);
-        $before = $totals($month->copy()->startOfMonth()->subMonthNoOverflow());
-        $categories = Category::whereIn('id', $now->keys())->get()->keyBy('id');
-
-        return $now->sortDesc()->map(function ($total, $categoryId) use ($categories, $before, $spent) {
-            $total = (int) $total;
-            $prev = (int) ($before[$categoryId] ?? 0);
-
-            return [
-                'category' => $categories[$categoryId],
-                'amount' => $total,
-                'bp' => Money::basisPoints($total, $spent),
-                'percent' => Money::percent($total, $spent),
-                'moreThanLastMonth' => $total > $prev ? $total - $prev : null,
-            ];
-        })->values()->all();
     }
 
     /** Categories at >= 80% (amber) or >= 100% (red) of their budget this month. */

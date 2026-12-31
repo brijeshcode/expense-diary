@@ -11,7 +11,7 @@
         <x-card>
             <div class="divide-y">
                 @forelse ($areas as $area)
-                    <x-area-row :area="$area" :month="$month" />
+                    <x-area-row :area="$area" :params="['month' => $month->format('Y-m')]" />
                 @empty
                     <p class="py-4 text-center text-sm text-gray-500">No spending this month.</p>
                 @endforelse
