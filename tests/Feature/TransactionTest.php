@@ -159,3 +159,36 @@ it('renders the money pages', function () {
         $this->actingAs($a)->get($url)->assertOk();
     }
 });
+
+it('creates income and expense without an account, personal and family', function () {
+    [$household, $a] = makeFamily();
+
+    $this->actingAs($a)->post('/transactions', txnData(['type' => 'expense', 'category_id' => makeCategory($a)->id]))->assertSessionHasNoErrors();
+    $this->actingAs($a)->post('/transactions', txnData(['type' => 'income', 'category_id' => makeCategory($a, 'income')->id]))->assertSessionHasNoErrors();
+    $this->actingAs($a)->post('/transactions', txnData(['scope' => 'family', 'category_id' => makeCategory($household, 'expense')->id]))->assertSessionHasNoErrors();
+
+    expect(Transaction::count())->toBe(3)->and(Transaction::whereNotNull('account_id')->count())->toBe(0);
+});
+
+it('lets a user with no accounts add an expense and see the form', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user)->get('/transactions/create')->assertOk();
+    $this->actingAs($user)->post('/transactions', txnData(['category_id' => makeCategory($user)->id]))->assertRedirect();
+    $this->actingAs($user)->get('/dashboard')->assertOk();
+    expect(Transaction::count())->toBe(1);
+});
+
+it('does not change any balance for account-less transactions', function () {
+    $user = User::factory()->create();
+    $acc = makeAccount($user);
+    $before = $acc->balance();
+    $this->actingAs($user)->post('/transactions', txnData(['category_id' => makeCategory($user)->id]));
+    expect($acc->balance())->toBe($before);
+});
+
+it('still requires both accounts for a transfer', function () {
+    $user = User::factory()->create();
+    $acc = makeAccount($user);
+    $this->actingAs($user)->post('/transactions', txnData(['type' => 'transfer']))->assertSessionHasErrors('account_id');
+    $this->actingAs($user)->post('/transactions', txnData(['type' => 'transfer', 'account_id' => $acc->id]))->assertSessionHasErrors('to_account_id');
+});

@@ -26,7 +26,7 @@ class TransactionRequest extends FormRequest
                 }
             }],
             'date' => ['required', 'date_format:Y-m-d'],
-            'account_id' => ['required', 'integer'],
+            'account_id' => ['nullable', 'integer'],
             'to_account_id' => ['nullable', 'integer'],
             'category_id' => ['nullable', 'integer'],
             'note' => ['nullable', 'string', 'max:255'],

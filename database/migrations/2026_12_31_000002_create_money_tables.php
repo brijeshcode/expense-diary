@@ -38,7 +38,7 @@ return new class extends Migration
             $table->enum('scope', ['personal', 'family']);
             $table->unsignedBigInteger('amount'); // paise, > 0
             $table->date('date');
-            $table->foreignId('account_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('account_id')->nullable()->constrained()->nullOnDelete();
             $table->foreignId('to_account_id')->nullable()->constrained('accounts')->cascadeOnDelete();
             $table->foreignId('category_id')->nullable()->constrained()->cascadeOnDelete();
             $table->foreignId('household_id')->nullable()->constrained()->cascadeOnDelete();
