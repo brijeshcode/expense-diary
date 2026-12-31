@@ -1,0 +1,24 @@
+# Commands
+
+## Setup
+```
+composer install
+npm install
+cp .env.example .env && php artisan key:generate
+mysql -uroot -e "create database money_manager"   # .env uses mysql; or set DB_CONNECTION=sqlite
+php artisan migrate
+npm run build
+```
+
+## Dev
+```
+composer run dev        # server + queue + vite
+php artisan serve && npm run dev
+vendor/bin/pint         # format
+```
+
+## Test (SQLite in-memory, needs `npm run build` once for Vite manifest)
+```
+vendor/bin/pest
+vendor/bin/pest tests/Feature/HouseholdTest.php
+```

@@ -1,0 +1,27 @@
+# Plan
+
+## Phase 1: setup, auth, family groups
+- [x] Laravel + Breeze (Blade) + Tailwind
+- [x] households + household_user tables (one household per user)
+- [x] Create household, join by invite code, regenerate code, remove member, leave, delete when alone
+- [x] Policies + feature tests
+- [x] Mobile-first layout, nav: My Money / Family
+
+## Phase 2: accounts, categories, transactions
+- [ ] Personal accounts (amounts in integer paise)
+- [ ] Categories with icon + colour picker (Lucide icons)
+- [ ] Personal and family transactions; a family expense deducts the payer's personal account
+
+## Phase 3: dashboards and budgets
+- [ ] Dashboards
+- [ ] Budgets
+
+## Phase 4: bills, EMI, goals
+- [ ] Bill/EMI reminders
+- [ ] Goals
+
+## Phase 5: reports
+- [ ] Reports
+
+## Phase 6: import
+- [ ] CSV import from Moneyview export
