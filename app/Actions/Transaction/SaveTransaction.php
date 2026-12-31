@@ -30,7 +30,8 @@ class SaveTransaction
         $accountId = $data['account_id'] ?? null;
         if ($type === TransactionType::Transfer && ! $accountId) {
             $this->fail('account_id', 'Choose one of your own accounts.');
-        }        if ($accountId && ! $this->ownsAccount($user, $accountId)) {
+        }
+        if ($accountId && ! $this->ownsAccount($user, $accountId)) {
             $this->fail('account_id', 'Choose one of your own accounts.');
         }
 
