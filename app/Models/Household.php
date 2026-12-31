@@ -12,7 +12,7 @@ class Household extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'invite_code', 'created_by'];
+    protected $fillable = ['name', 'invite_code', 'created_by', 'monthly_budget'];
 
     public function users(): BelongsToMany
     {
@@ -22,6 +22,11 @@ class Household extends Model
     public function categories(): HasMany
     {
         return $this->hasMany(Category::class);
+    }
+
+    protected function casts(): array
+    {
+        return ['monthly_budget' => 'integer'];
     }
 
     public static function newInviteCode(): string

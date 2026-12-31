@@ -59,6 +59,17 @@ class Transaction extends Model
         $query->where('scope', TransactionScope::Family)->where('household_id', $household->id);
     }
 
+    // Personal = the user's own; family = their household's (none if they have no household).
+    public function scopeInScope(Builder $query, User $user, string $scope): void
+    {
+        if ($scope === 'family') {
+            $household = $user->household();
+            $household ? $query->familyOf($household) : $query->whereRaw('1 = 0');
+        } else {
+            $query->personalOf($user);
+        }
+    }
+
     public function scopeInMonth(Builder $query, CarbonInterface $month): void
     {
         $query->whereDate('date', '>=', $month->copy()->startOfMonth())->whereDate('date', '<=', $month->copy()->endOfMonth());

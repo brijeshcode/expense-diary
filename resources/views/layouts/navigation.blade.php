@@ -12,10 +12,10 @@
 
                 <!-- Navigation Links -->
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
+                    <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard', 'transactions.index', 'dashboard.areas', 'budgets.*')">
                         {{ __("My Money") }}
                     </x-nav-link>
-                    <x-nav-link :href="route('transactions.family')" :active="request()->routeIs('household.*', 'transactions.family')">
+                    <x-nav-link :href="route('family.dashboard')" :active="request()->routeIs('household.*', 'transactions.family', 'family.dashboard')">
                         {{ __("Family") }}
                     </x-nav-link>
                     <x-nav-link :href="route('accounts.index')" :active="request()->routeIs('accounts.*')">{{ __('Accounts') }}</x-nav-link>
@@ -72,10 +72,10 @@
     <!-- Responsive Navigation Menu -->
     <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
         <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
+            <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard', 'transactions.index', 'dashboard.areas', 'budgets.*')">
                 {{ __('My Money') }}
             </x-responsive-nav-link>
-            <x-responsive-nav-link :href="route('transactions.family')" :active="request()->routeIs('household.*', 'transactions.family')">
+            <x-responsive-nav-link :href="route('family.dashboard')" :active="request()->routeIs('household.*', 'transactions.family', 'family.dashboard')">
                 {{ __('Family') }}
             </x-responsive-nav-link>
             <x-responsive-nav-link :href="route('accounts.index')" :active="request()->routeIs('accounts.*')">{{ __('Accounts') }}</x-responsive-nav-link>

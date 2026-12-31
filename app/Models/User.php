@@ -40,6 +40,12 @@ class User extends Authenticatable
         return $this->households()->first();
     }
 
+    /** Who holds the budget and categories for a scope: the user (personal) or their household (family, may be null). */
+    public function holderFor(string $scope): User|Household|null
+    {
+        return $scope === 'family' ? $this->household() : $this;
+    }
+
     public function isMemberOf(Household $household): bool
     {
         return $this->households()->whereKey($household->id)->exists();
@@ -60,6 +66,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'monthly_budget' => 'integer',
         ];
     }
 }

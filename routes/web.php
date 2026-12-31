@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HouseholdController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TransactionController;
@@ -11,7 +13,7 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/dashboard', [TransactionController::class, 'index'])->middleware(['auth', 'verified'])->name('dashboard');
+Route::get('/dashboard', [DashboardController::class, 'personal'])->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -27,7 +29,14 @@ Route::middleware('auth')->group(function () {
     Route::resource('categories', CategoryController::class)->except('show');
     Route::get('/transactions/suggestions', [TransactionController::class, 'suggestions'])->name('transactions.suggestions');
     Route::resource('transactions', TransactionController::class)->only(['create', 'store', 'edit', 'update', 'destroy']);
+    Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions.index');
+    Route::get('/spend-areas', [DashboardController::class, 'areas'])->name('dashboard.areas');
+    Route::get('/categories/{category}/spend', [DashboardController::class, 'category'])->name('categories.spend');
+    Route::get('/budgets', [BudgetController::class, 'index'])->name('budgets.index');
+    Route::put('/budgets', [BudgetController::class, 'saveOverall'])->name('budgets.overall');
+    Route::put('/budgets/category', [BudgetController::class, 'saveCategory'])->name('budgets.category');
     // Must come before /family/{household}.
+    Route::get('/family/dashboard', [DashboardController::class, 'family'])->name('family.dashboard');
     Route::get('/family/transactions', [TransactionController::class, 'family'])->name('transactions.family');
 });
 

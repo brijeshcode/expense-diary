@@ -13,8 +13,8 @@
 - [x] Personal and family transactions; a family expense deducts the payer's personal account
 
 ## Phase 3: dashboards and budgets
-- [ ] Dashboards
-- [ ] Budgets
+- [x] Dashboards
+- [x] Budgets
 
 ## Phase 4: bills, EMI, goals
 - [ ] Bill/EMI reminders
