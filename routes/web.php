@@ -8,6 +8,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GoalController;
 use App\Http\Controllers\HouseholdController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SummaryController;
 use App\Http\Controllers\TransactionController;
 use Illuminate\Support\Facades\Route;
 
@@ -32,6 +33,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/transactions/suggestions', [TransactionController::class, 'suggestions'])->name('transactions.suggestions');
     Route::resource('transactions', TransactionController::class)->only(['create', 'store', 'edit', 'update', 'destroy']);
     Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions.index');
+    Route::get('/transactions/export', [TransactionController::class, 'export'])->name('transactions.export');
+    Route::get('/summary', [SummaryController::class, 'index'])->name('summary');
     Route::get('/spend-areas', [DashboardController::class, 'areas'])->name('dashboard.areas');
     Route::get('/categories/{category}/spend', [DashboardController::class, 'category'])->name('categories.spend');
     Route::get('/budgets', [BudgetController::class, 'index'])->name('budgets.index');

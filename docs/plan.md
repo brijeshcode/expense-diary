@@ -21,7 +21,7 @@
 - [x] Goals
 
 ## Phase 5: reports
-- [ ] Reports
+- [x] Reports: Summary page (weekly/monthly/yearly bars, period picker, FY), range drilldown, list filters + pagination, CSV export
 
 ## Phase 6: import
 - [ ] CSV import from Moneyview export

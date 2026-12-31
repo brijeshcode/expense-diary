@@ -9,6 +9,7 @@
         <div class="flex items-center justify-between">
             <h2 class="font-semibold text-xl text-gray-800">{{ $isFamily ? $household->name : __('My Money') }}</h2>
             <div class="flex gap-4 text-sm font-medium text-indigo-600">
+                <a href="{{ route('summary', ['scope' => $scope]) }}">Summary</a>
                 <a href="{{ route('budgets.index', ['scope' => $scope]) }}">Budgets</a>
                 <a href="{{ route('goals.index', ['scope' => $scope]) }}">Goals</a>
                 @if ($isFamily)<a href="{{ route('household.index') }}">Manage group</a>@endif
@@ -147,7 +148,7 @@
                 </div>
                 <div class="mt-3 divide-y">
                     @foreach (array_slice($areas, 0, 5) as $area)
-                        <x-area-row :area="$area" :month="$month" />
+                        <x-area-row :area="$area" :params="['month' => $month->format('Y-m')]" />
                     @endforeach
                 </div>
             @else

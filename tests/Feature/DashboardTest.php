@@ -69,7 +69,7 @@ it('builds a 6 month series ending at the selected month, zero months included',
     spend($u, 9000, $cat, '2025-12-31');
 
     $series = dash($u)['series'];
-    expect(collect($series)->map(fn ($p) => $p['month']->format('Y-m'))->all())->toBe(['2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06'])
+    expect(collect($series)->map(fn ($p) => $p['period']->from->format('Y-m'))->all())->toBe(['2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06'])
         ->and(collect($series)->pluck('total')->all())->toBe([0, 0, 2000, 0, 0, 1000]);
 });
 
@@ -86,9 +86,9 @@ it('ranks categories with integer percentages and month-over-month increase', fu
     expect($areas)->toHaveCount(2)
         ->and($areas[0]['category']->id)->toBe($food->id)
         ->and($areas[0]['percent'])->toBe('66.66')
-        ->and($areas[0]['moreThanLastMonth'])->toBe(5000)
+        ->and($areas[0]['moreThanLast'])->toBe(5000)
         ->and($areas[1]['percent'])->toBe('33.33')
-        ->and($areas[1]['moreThanLastMonth'])->toBeNull();
+        ->and($areas[1]['moreThanLast'])->toBeNull();
 });
 
 it('raises category budget alerts at 80 and 100 percent', function () {

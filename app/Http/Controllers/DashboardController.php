@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Actions\Dashboard\BuildDashboard;
 use App\Actions\Dashboard\CategorySpend;
 use App\Models\Category;
+use App\Support\Period;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -38,9 +39,9 @@ class DashboardController extends Controller
     public function category(Request $request, Category $category, CategorySpend $action): View
     {
         $this->authorize('manage', $category);
-        $month = $this->month($request);
+        $period = Period::fromQuery($request->query());
 
-        return view('dashboard.category', $action->handle($request->user(), $category, $month) + ['category' => $category, 'month' => $month]);
+        return view('dashboard.category', $action->handle($request->user(), $category, $period) + ['category' => $category, 'period' => $period]);
     }
 
     private function show(Request $request, BuildDashboard $dashboard, string $scope): View|RedirectResponse
