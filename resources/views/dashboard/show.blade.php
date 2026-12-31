@@ -10,6 +10,7 @@
             <h2 class="font-semibold text-xl text-gray-800">{{ $isFamily ? $household->name : __('My Money') }}</h2>
             <div class="flex gap-4 text-sm font-medium text-indigo-600">
                 <a href="{{ route('budgets.index', ['scope' => $scope]) }}">Budgets</a>
+                <a href="{{ route('goals.index', ['scope' => $scope]) }}">Goals</a>
                 @if ($isFamily)<a href="{{ route('household.index') }}">Manage group</a>@endif
             </div>
         </div>
@@ -62,7 +63,14 @@
             @else
                 <div><p class="text-xs text-gray-500">Account Balance</p><x-money :amount="$balance" /></div>
             @endif
-            <div><p class="text-xs text-gray-500">Bills Due</p><span class="font-semibold text-gray-400">—</span></div>
+            <a href="{{ route('bills.index', ['scope' => $scope]) }}" class="block">
+                <p class="text-xs text-gray-500">Bills Due @if ($billsDue['overdue'])<span class="inline-block h-2 w-2 rounded-full bg-red-500" title="Overdue"></span>@endif</p>
+                @if ($billsDue['count'])
+                    <x-money :amount="$billsDue['total']" /><p class="text-xs text-gray-500">{{ $billsDue['count'] }} {{ Str::plural('bill', $billsDue['count']) }}</p>
+                @else
+                    <span class="font-semibold text-gray-400">None</span>
+                @endif
+            </a>
             <div><p class="text-xs text-gray-500">Spend</p><x-money :amount="$spent" type="expense" /></div>
         </div>
 
@@ -77,6 +85,37 @@
                         </li>
                     @endforeach
                 </ul>
+            </x-card>
+        @endif
+
+        <x-card>
+            <div class="mb-2 flex items-center justify-between">
+                <h3 class="text-lg font-medium text-gray-900">Upcoming bills</h3>
+                <a href="{{ route('bills.index', ['scope' => $scope]) }}" class="text-sm font-medium text-indigo-600">See all</a>
+            </div>
+            <ul class="divide-y">
+                @forelse ($upcomingBills as $bill)
+                    <li class="flex items-center gap-3 py-2">
+                        <x-icon-badge :icon="$bill->category->icon" :color="$bill->category->color" size="sm" />
+                        <div class="min-w-0 flex-1">
+                            <p class="truncate text-gray-900">{{ $bill->name }}</p>
+                            <p class="text-xs {{ $bill->status() === 'overdue' ? 'text-red-600' : 'text-gray-500' }}">{{ $bill->next_due_on->format('d M') }}@if ($bill->status() === 'overdue') · overdue @endif</p>
+                        </div>
+                        <x-money :amount="$bill->amount" />
+                    </li>
+                @empty
+                    <li class="py-2 text-center text-sm text-gray-500">No bills set up.</li>
+                @endforelse
+            </ul>
+        </x-card>
+
+        @if ($topGoals->isNotEmpty())
+            <x-card>
+                <div class="mb-1 flex items-center justify-between">
+                    <h3 class="text-lg font-medium text-gray-900">Goals</h3>
+                    <a href="{{ route('goals.index', ['scope' => $scope]) }}" class="text-sm font-medium text-indigo-600">See all</a>
+                </div>
+                <div class="divide-y">@foreach ($topGoals as $goal)<x-goal-row :goal="$goal" />@endforeach</div>
             </x-card>
         @endif
 

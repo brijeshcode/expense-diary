@@ -17,8 +17,8 @@
 - [x] Budgets
 
 ## Phase 4: bills, EMI, goals
-- [ ] Bill/EMI reminders
-- [ ] Goals
+- [x] Bill/EMI reminders
+- [x] Goals
 
 ## Phase 5: reports
 - [ ] Reports

@@ -1,9 +1,11 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\BillController;
 use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\GoalController;
 use App\Http\Controllers\HouseholdController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TransactionController;
@@ -35,6 +37,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/budgets', [BudgetController::class, 'index'])->name('budgets.index');
     Route::put('/budgets', [BudgetController::class, 'saveOverall'])->name('budgets.overall');
     Route::put('/budgets/category', [BudgetController::class, 'saveCategory'])->name('budgets.category');
+    Route::resource('bills', BillController::class)->except('show');
+    Route::post('/bills/{bill}/pay', [BillController::class, 'pay'])->name('bills.pay');
+    Route::resource('goals', GoalController::class);
+    Route::post('/goals/{goal}/contributions', [GoalController::class, 'contribute'])->name('goals.contribute');
     // Must come before /family/{household}.
     Route::get('/family/dashboard', [DashboardController::class, 'family'])->name('family.dashboard');
     Route::get('/family/transactions', [TransactionController::class, 'family'])->name('transactions.family');

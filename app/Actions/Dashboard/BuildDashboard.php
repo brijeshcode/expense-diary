@@ -2,6 +2,8 @@
 
 namespace App\Actions\Dashboard;
 
+use App\Actions\Bill\DueBills;
+use App\Actions\Goal\ListGoals;
 use App\Enums\TransactionType;
 use App\Models\Category;
 use App\Models\CategoryBudget;
@@ -14,7 +16,7 @@ use Illuminate\Database\Eloquent\Builder;
 
 class BuildDashboard
 {
-    public function __construct(private MonthlySpend $series) {}
+    public function __construct(private MonthlySpend $series, private DueBills $bills, private ListGoals $goals) {}
 
     /**
      * Everything the dashboard shows for a scope ("personal" or "family") and month. Money is paise;
@@ -44,6 +46,9 @@ class BuildDashboard
                 ->orderByDesc('date')->orderByDesc('id')->limit(3)->get(),
             'areas' => $this->areas($expenses(), $month, $spent),
             'alerts' => $holder ? $this->alerts($holder, $expenses(), $month) : [],
+            'billsDue' => $this->bills->thisMonth($user, $scope),
+            'upcomingBills' => $holder ? $this->bills->active($user, $scope)->take(3) : collect(),
+            'topGoals' => $holder ? $this->goals->handle($user, $scope, false, 3) : collect(),
             'members' => $scope === 'family' && $holder ? $this->members($holder, $expenses(), $month, $spent) : [],
         ];
     }
