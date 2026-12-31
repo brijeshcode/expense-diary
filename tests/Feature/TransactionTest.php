@@ -1,0 +1,161 @@
+<?php
+
+use App\Models\Transaction;
+use App\Models\User;
+
+it('creates a personal expense through the web form and stores paise', function () {
+    $user = User::factory()->create();
+    $acc = makeAccount($user);
+    $cat = makeCategory($user);
+
+    $this->actingAs($user)->post('/transactions', txnData(['amount' => '1,234.5', 'account_id' => $acc->id, 'category_id' => $cat->id]))
+        ->assertRedirect();
+
+    $t = Transaction::first();
+    expect($t->amount)->toBe(123450)->and($t->created_by)->toBe($user->id)->and($t->household_id)->toBeNull();
+});
+
+it('rejects invalid or zero amounts', function (string $amount) {
+    $user = User::factory()->create();
+    $acc = makeAccount($user);
+    $cat = makeCategory($user);
+
+    $this->actingAs($user)->post('/transactions', txnData(['amount' => $amount, 'account_id' => $acc->id, 'category_id' => $cat->id]))
+        ->assertSessionHasErrors('amount');
+    expect(Transaction::count())->toBe(0);
+})->with(['0', '0.00', '-5', 'abc', '1.234']);
+
+it('rejects another user account', function () {
+    $user = User::factory()->create();
+    $other = makeAccount(User::factory()->create());
+    $cat = makeCategory($user);
+
+    $this->actingAs($user)->post('/transactions', txnData(['account_id' => $other->id, 'category_id' => $cat->id]))
+        ->assertSessionHasErrors('account_id');
+    expect(Transaction::count())->toBe(0);
+});
+
+it('rejects another user category', function () {
+    $user = User::factory()->create();
+    $acc = makeAccount($user);
+    $cat = makeCategory(User::factory()->create());
+
+    $this->actingAs($user)->post('/transactions', txnData(['account_id' => $acc->id, 'category_id' => $cat->id]))
+        ->assertSessionHasErrors('category_id');
+});
+
+it('rejects a category of the wrong type', function () {
+    $user = User::factory()->create();
+    $acc = makeAccount($user);
+
+    $this->actingAs($user)->post('/transactions', txnData(['type' => 'income', 'account_id' => $acc->id, 'category_id' => makeCategory($user, 'expense')->id]))
+        ->assertSessionHasErrors('category_id');
+});
+
+it('rejects a personal category on a family transaction and a family category on a personal one', function () {
+    [$household, $a] = makeFamily();
+    $acc = makeAccount($a);
+
+    $this->actingAs($a)->post('/transactions', txnData(['scope' => 'family', 'account_id' => $acc->id, 'category_id' => makeCategory($a)->id]))
+        ->assertSessionHasErrors('category_id');
+    $this->actingAs($a)->post('/transactions', txnData(['scope' => 'personal', 'account_id' => $acc->id, 'category_id' => makeCategory($household)->id]))
+        ->assertSessionHasErrors('category_id');
+    expect(Transaction::count())->toBe(0);
+});
+
+it('rejects a category from another household', function () {
+    [, $a] = makeFamily();
+    [$otherHousehold] = makeFamily();
+    $acc = makeAccount($a);
+
+    $this->actingAs($a)->post('/transactions', txnData(['scope' => 'family', 'account_id' => $acc->id, 'category_id' => makeCategory($otherHousehold)->id]))
+        ->assertSessionHasErrors('category_id');
+});
+
+it('sets the household server-side for family transactions and ignores a client household id', function () {
+    [$household, $a] = makeFamily();
+    [$other] = makeFamily();
+    $acc = makeAccount($a);
+
+    $this->actingAs($a)->post('/transactions', txnData(['scope' => 'family', 'household_id' => $other->id, 'account_id' => $acc->id, 'category_id' => makeCategory($household)->id]))
+        ->assertRedirect();
+
+    expect(Transaction::first()->household_id)->toBe($household->id);
+});
+
+it('rejects family scope for a non-member', function () {
+    $user = User::factory()->create();
+    [$household] = makeFamily();
+    $acc = makeAccount($user);
+
+    $this->actingAs($user)->post('/transactions', txnData(['scope' => 'family', 'account_id' => $acc->id, 'category_id' => makeCategory($household)->id]))
+        ->assertSessionHasErrors();
+    expect(Transaction::count())->toBe(0);
+});
+
+it('validates transfers', function () {
+    [, $a] = makeFamily();
+    $one = makeAccount($a);
+    $two = makeAccount($a);
+    $foreign = makeAccount(User::factory()->create());
+
+    $post = fn (array $d) => $this->actingAs($a)->post('/transactions', txnData(['type' => 'transfer', 'account_id' => $one->id] + $d));
+
+    $post(['to_account_id' => $one->id])->assertSessionHasErrors('to_account_id');
+    $post(['to_account_id' => $foreign->id])->assertSessionHasErrors('to_account_id');
+    $post(['to_account_id' => null])->assertSessionHasErrors('to_account_id');
+    $post(['to_account_id' => $two->id, 'scope' => 'family'])->assertSessionHasErrors('scope');
+    $post(['to_account_id' => $two->id, 'category_id' => makeCategory($a)->id])->assertRedirect();
+
+    expect(Transaction::count())->toBe(1)->and(Transaction::first()->category_id)->toBeNull();
+});
+
+it('hides personal transactions from household members and shows family ones to all members', function () {
+    [$household, $a, $b] = makeFamily();
+    $acc = makeAccount($a);
+    $personal = Transaction::create(txnData(['scope' => 'personal', 'amount' => 111, 'account_id' => $acc->id, 'category_id' => makeCategory($a)->id, 'created_by' => $a->id]));
+    Transaction::create(txnData(['scope' => 'family', 'amount' => 222, 'account_id' => $acc->id, 'category_id' => makeCategory($household)->id, 'created_by' => $a->id, 'household_id' => $household->id]));
+
+    $this->actingAs($b)->get('/family/transactions')->assertOk()->assertSee('₹2.22')->assertSee($a->name)->assertDontSee('₹1.11');
+    $this->actingAs($b)->get('/dashboard')->assertOk()->assertDontSee('₹1.11');
+    $this->actingAs($b)->get("/transactions/{$personal->id}/edit")->assertForbidden();
+    $this->actingAs($a)->get('/dashboard')->assertSee('₹1.11')->assertDontSee('₹2.22');
+});
+
+it('does not show family transactions to a non-member', function () {
+    [$household, $a] = makeFamily(1);
+    $outsider = User::factory()->create();
+    $acc = makeAccount($a);
+    Transaction::create(txnData(['scope' => 'family', 'amount' => 222, 'account_id' => $acc->id, 'category_id' => makeCategory($household)->id, 'created_by' => $a->id, 'household_id' => $household->id]));
+
+    $this->actingAs($outsider)->get('/family/transactions')->assertRedirect('/family');
+});
+
+it('lets only the creator edit or delete, even a household member', function () {
+    [$household, $a, $b] = makeFamily();
+    $acc = makeAccount($a);
+    $cat = makeCategory($household);
+    $t = Transaction::create(txnData(['scope' => 'family', 'account_id' => $acc->id, 'category_id' => $cat->id, 'created_by' => $a->id, 'household_id' => $household->id, 'amount' => 500]));
+    $accB = makeAccount($b);
+
+    $this->actingAs($b)->get("/transactions/{$t->id}/edit")->assertForbidden();
+    $this->actingAs($b)->put("/transactions/{$t->id}", txnData(['scope' => 'family', 'account_id' => $accB->id, 'category_id' => $cat->id]))->assertForbidden();
+    $this->actingAs($b)->delete("/transactions/{$t->id}")->assertForbidden();
+    expect(Transaction::count())->toBe(1);
+
+    $this->actingAs($a)->put("/transactions/{$t->id}", txnData(['scope' => 'family', 'amount' => '9.99', 'account_id' => $acc->id, 'category_id' => $cat->id]))->assertRedirect();
+    expect($t->fresh()->amount)->toBe(999);
+    $this->actingAs($a)->delete("/transactions/{$t->id}")->assertRedirect();
+    expect(Transaction::count())->toBe(0);
+});
+
+it('renders the money pages', function () {
+    [$household, $a] = makeFamily();
+    $acc = makeAccount($a);
+    $t = Transaction::create(txnData(['account_id' => $acc->id, 'category_id' => makeCategory($a)->id, 'created_by' => $a->id, 'amount' => 100]));
+
+    foreach (['/dashboard', '/family/transactions', '/transactions/create', '/transactions/create?scope=family', "/transactions/{$t->id}/edit",
+        '/accounts', '/accounts/create', "/accounts/{$acc->id}/edit", '/categories', '/categories/create', '/categories/create?scope=family'] as $url) {
+        $this->actingAs($a)->get($url)->assertOk();
+    }
+});

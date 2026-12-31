@@ -2,6 +2,7 @@
 
 namespace App\Actions\Household;
 
+use App\Actions\Category\SeedDefaultCategories;
 use App\Models\Household;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -9,6 +10,8 @@ use Illuminate\Validation\ValidationException;
 
 class CreateHousehold
 {
+    public function __construct(private SeedDefaultCategories $seedCategories) {}
+
     public function handle(User $user, string $name): Household
     {
         if ($user->household()) {
@@ -22,6 +25,8 @@ class CreateHousehold
                 'created_by' => $user->id,
             ]);
             $household->users()->attach($user, ['role' => 'owner', 'joined_at' => now()]);
+
+            $this->seedCategories->handle($household);
 
             return $household;
         });

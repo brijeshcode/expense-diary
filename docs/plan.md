@@ -8,9 +8,9 @@
 - [x] Mobile-first layout, nav: My Money / Family
 
 ## Phase 2: accounts, categories, transactions
-- [ ] Personal accounts (amounts in integer paise)
-- [ ] Categories with icon + colour picker (Lucide icons)
-- [ ] Personal and family transactions; a family expense deducts the payer's personal account
+- [x] Personal accounts (amounts in integer paise)
+- [x] Categories with icon + colour picker (Lucide icons)
+- [x] Personal and family transactions; a family expense deducts the payer's personal account
 
 ## Phase 3: dashboards and budgets
 - [ ] Dashboards

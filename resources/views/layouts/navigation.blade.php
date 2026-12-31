@@ -15,9 +15,11 @@
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                         {{ __("My Money") }}
                     </x-nav-link>
-                    <x-nav-link :href="route('household.index')" :active="request()->routeIs('household.*')">
+                    <x-nav-link :href="route('transactions.family')" :active="request()->routeIs('household.*', 'transactions.family')">
                         {{ __("Family") }}
                     </x-nav-link>
+                    <x-nav-link :href="route('accounts.index')" :active="request()->routeIs('accounts.*')">{{ __('Accounts') }}</x-nav-link>
+                    <x-nav-link :href="route('categories.index')" :active="request()->routeIs('categories.*')">{{ __('Categories') }}</x-nav-link>
                 </div>
             </div>
 
@@ -73,9 +75,11 @@
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                 {{ __('My Money') }}
             </x-responsive-nav-link>
-            <x-responsive-nav-link :href="route('household.index')" :active="request()->routeIs('household.*')">
+            <x-responsive-nav-link :href="route('transactions.family')" :active="request()->routeIs('household.*', 'transactions.family')">
                 {{ __('Family') }}
             </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('accounts.index')" :active="request()->routeIs('accounts.*')">{{ __('Accounts') }}</x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('categories.index')" :active="request()->routeIs('categories.*')">{{ __('Categories') }}</x-responsive-nav-link>
         </div>
 
         <!-- Responsive Settings Options -->

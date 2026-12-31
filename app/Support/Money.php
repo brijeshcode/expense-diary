@@ -1,0 +1,47 @@
+<?php
+
+namespace App\Support;
+
+use InvalidArgumentException;
+
+// Money is integer paise everywhere. Parsing uses string/integer math only, never floats.
+final class Money
+{
+    /** "1,234.5" -> 123450. Returns null for anything that is not a plain non-negative amount with up to 2 decimals. */
+    public static function tryParse(string $input): ?int
+    {
+        $value = str_replace([',', ' '], '', trim($input));
+
+        if (! preg_match('/^(?=\d|\.\d)(\d{1,12})?(?:\.(\d{1,2}))?$/', $value, $m)) {
+            return null;
+        }
+
+        return (int) ($m[1] ?? 0) * 100 + (int) str_pad($m[2] ?? '', 2, '0');
+    }
+
+    public static function parse(string $input): int
+    {
+        return self::tryParse($input) ?? throw new InvalidArgumentException("Invalid amount: {$input}");
+    }
+
+    /** 12345678 -> "₹1,23,456.78" (Indian grouping). */
+    public static function format(int $paise): string
+    {
+        $abs = abs($paise);
+        $rupees = (string) intdiv($abs, 100);
+        $last3 = substr($rupees, -3);
+        $rest = substr($rupees, 0, -3);
+        if ($rest !== '') {
+            $rest = preg_replace('/\B(?=(\d{2})+(?!\d))/', ',', $rest);
+            $last3 = $rest.','.$last3;
+        }
+
+        return ($paise < 0 ? '-' : '').'₹'.$last3.'.'.str_pad((string) ($abs % 100), 2, '0', STR_PAD_LEFT);
+    }
+
+    /** 12345 -> "123.45", for pre-filling form inputs. */
+    public static function toInput(int $paise): string
+    {
+        return intdiv($paise, 100).'.'.str_pad((string) ($paise % 100), 2, '0', STR_PAD_LEFT);
+    }
+}
