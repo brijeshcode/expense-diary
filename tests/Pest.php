@@ -1,5 +1,9 @@
 <?php
 
+use App\Models\Account;
+use App\Models\Category;
+use App\Models\Household;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -47,4 +51,38 @@ expect()->extend('toBeOne', function () {
 function something()
 {
     // ..
+}
+
+/*
+| Money test helpers (accounts, categories, family).
+*/
+
+function makeAccount(User $user, int $opening = 0): Account
+{
+    return Account::factory()->create(['user_id' => $user->id, 'opening_balance' => $opening]);
+}
+
+function makeCategory(User|Household $owner, string $type = 'expense'): Category
+{
+    return Category::factory()->create([
+        'user_id' => $owner instanceof User ? $owner->id : null,
+        'household_id' => $owner instanceof Household ? $owner->id : null,
+        'type' => $type,
+    ]);
+}
+
+function makeFamily(int $members = 2): array
+{
+    $household = Household::factory()->create();
+    $users = User::factory()->count($members)->create();
+    foreach ($users as $i => $user) {
+        $household->users()->attach($user, ['role' => $i === 0 ? 'owner' : 'member', 'joined_at' => now()]);
+    }
+
+    return [$household, ...$users];
+}
+
+function txnData(array $overrides = []): array
+{
+    return array_merge(['type' => 'expense', 'scope' => 'personal', 'amount' => '100.00', 'date' => now()->toDateString(), 'note' => null], $overrides);
 }

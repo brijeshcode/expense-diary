@@ -1,0 +1,90 @@
+@php
+    $isEdit = $transaction->exists;
+    $selectedAccount = old('account_id', $transaction->account_id);
+    $selectedTo = old('to_account_id', $transaction->to_account_id);
+@endphp
+<x-app-layout>
+    <x-slot name="header"><h2 class="font-semibold text-xl text-gray-800">{{ $isEdit ? __('Edit transaction') : __('Add transaction') }}</h2></x-slot>
+
+    <div class="py-4 max-w-xl mx-auto sm:px-6 lg:px-8 space-y-4">
+        <x-card>
+            <form method="POST" action="{{ $isEdit ? route('transactions.update', $transaction) : route('transactions.store') }}" class="space-y-4"
+                x-data="{ type: @js(old('type', $transaction->type->value)), scope: @js(old('scope', $transaction->scope->value)), categoryId: @js((string) old('category_id', $transaction->category_id)) }"
+                x-init="$watch('type', () => categoryId = ''); $watch('scope', () => categoryId = '')"
+                x-effect="if (type === 'transfer') scope = 'personal'">
+                @csrf
+                @if ($isEdit) @method('PUT') @endif
+
+                <x-segmented name="type" model="type" :options="['expense' => 'Expense', 'income' => 'Income', 'transfer' => 'Transfer']" />
+
+                <div>
+                    <x-input-label for="amount" value="Amount (₹)" />
+                    <x-text-input id="amount" name="amount" inputmode="decimal" autocomplete="off" placeholder="0.00" class="mt-1 block w-full text-3xl font-semibold" :value="old('amount', $amountInput)" required autofocus />
+                    <x-input-error :messages="$errors->get('amount')" class="mt-1" />
+                </div>
+
+                <div class="space-y-2">
+                    @if ($hasHousehold)
+                        <div x-show="type !== 'transfer'">
+                            <x-segmented name="scope" model="scope" :options="['personal' => 'Personal', 'family' => 'Family']" />
+                        </div>
+                    @else
+                        <input type="hidden" name="scope" value="personal">
+                    @endif
+                    <x-input-error :messages="$errors->get('scope')" />
+                </div>
+
+                <div x-show="type !== 'transfer'">
+                    <x-input-label value="Category" class="mb-2" />
+                    <div class="grid grid-cols-4 gap-2 sm:grid-cols-5">
+                        <x-category-picker :categories="$personalCategories" scope="personal" />
+                        <x-category-picker :categories="$familyCategories" scope="family" />
+                    </div>
+                    <input type="hidden" name="category_id" :value="categoryId" :disabled="type === 'transfer'">
+                    <x-input-error :messages="$errors->get('category_id')" class="mt-1" />
+                </div>
+
+                <div>
+                    <x-input-label for="account_id"><span x-text="type === 'transfer' ? 'From account' : 'Account'">Account</span></x-input-label>
+                    <x-select-input id="account_id" name="account_id" class="mt-1" required>
+                        @foreach ($accounts as $account)
+                            <option value="{{ $account->id }}" @selected((int) $selectedAccount === $account->id)>{{ $account->name }}</option>
+                        @endforeach
+                    </x-select-input>
+                    <x-input-error :messages="$errors->get('account_id')" class="mt-1" />
+                    @if ($accounts->isEmpty())
+                        <p class="mt-1 text-sm text-gray-500">Add an <a class="text-indigo-600" href="{{ route('accounts.create') }}">account</a> first.</p>
+                    @endif
+                </div>
+
+                <div x-show="type === 'transfer'">
+                    <x-input-label for="to_account_id" value="To account" />
+                    <x-select-input id="to_account_id" name="to_account_id" class="mt-1" x-bind:disabled="type !== 'transfer'">
+                        @foreach ($accounts as $account)
+                            <option value="{{ $account->id }}" @selected((int) $selectedTo === $account->id)>{{ $account->name }}</option>
+                        @endforeach
+                    </x-select-input>
+                    <x-input-error :messages="$errors->get('to_account_id')" class="mt-1" />
+                </div>
+
+                <div>
+                    <x-input-label for="date" value="Date" />
+                    <x-text-input id="date" name="date" type="date" class="mt-1 block w-full" :value="old('date', $transaction->date->format('Y-m-d'))" required />
+                    <x-input-error :messages="$errors->get('date')" class="mt-1" />
+                </div>
+
+                <div>
+                    <x-input-label for="note" value="Note" />
+                    <x-text-input id="note" name="note" class="mt-1 block w-full" maxlength="255" :value="old('note', $transaction->note)" />
+                    <x-input-error :messages="$errors->get('note')" class="mt-1" />
+                </div>
+
+                <x-primary-button class="w-full justify-center py-3">Save</x-primary-button>
+            </form>
+        </x-card>
+
+        @if ($isEdit)
+            <x-action-button :action="route('transactions.destroy', $transaction)" method="DELETE" danger confirm="Delete this transaction?">Delete</x-action-button>
+        @endif
+    </div>
+</x-app-layout>
