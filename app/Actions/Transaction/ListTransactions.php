@@ -6,7 +6,8 @@ use App\Enums\TransactionType;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Support\Period;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Contracts\Pagination\Paginator;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Builder;
 
 class ListTransactions
@@ -18,19 +19,38 @@ class ListTransactions
      * for the whole filtered set. The household comes from the user's membership.
      *
      * @param  array{type?: string, categories?: array, account?: int, member?: int, q?: string}  $filters
-     * @return array{transactions: LengthAwarePaginator, income: int, expense: int}
+     * @return array{transactions: Paginator, income: int, expense: int, monthTotals: array<string,int>}
      */
     public function handle(User $user, string $scope, Period $period, array $filters = []): array
     {
         $query = $this->query($user, $scope, $period, $filters);
         $totals = (clone $query)->selectRaw('type, sum(amount) as total')->groupBy('type')->pluck('total', 'type');
 
+        $page = $query->with(['category', 'account', 'toAccount', 'creator'])
+            ->orderByDesc('date')->orderByDesc('id')->simplePaginate(self::PER_PAGE)->withQueryString();
+
         return [
-            'transactions' => $query->with(['category', 'account', 'toAccount', 'creator'])
-                ->orderByDesc('date')->orderByDesc('id')->paginate(self::PER_PAGE)->withQueryString(),
+            'transactions' => $page,
+            'monthTotals' => $this->monthTotals($query, $page->getCollection()),
             'income' => (int) ($totals[TransactionType::Income->value] ?? 0),
             'expense' => (int) ($totals[TransactionType::Expense->value] ?? 0),
         ];
+    }
+
+    /** Full expense total (paise) per 'Y-m' for the months on this page: one grouped query over the whole filtered set. */
+    private function monthTotals(Builder $query, $rows): array
+    {
+        if ($rows->isEmpty()) {
+            return [];
+        }
+        $expr = DB::connection()->getDriverName() === 'sqlite' ? "strftime('%Y-%m', date)" : "date_format(date, '%Y-%m')";
+        $from = $rows->min('date')->copy()->startOfMonth()->toDateString();
+        $to = $rows->max('date')->copy()->endOfMonth()->toDateString();
+
+        return (clone $query)->toBase()->where('type', TransactionType::Expense->value)
+            ->whereBetween('date', [$from, $to])
+            ->selectRaw("{$expr} as ym, sum(amount) as total")->groupByRaw($expr)->pluck('total', 'ym')
+            ->map(fn ($v) => (int) $v)->all();
     }
 
     /** Scoped, unordered query; ids that are not in the user's scope are ignored. Shared with the CSV export. */

@@ -1,8 +1,7 @@
 @php
     $isFamily = $scope === 'family';
     $listRoute = $isFamily ? 'transactions.family' : 'transactions.index';
-    $days = $transactions->getCollection()->groupBy(fn ($t) => $t->date->toDateString());
-    $keep = request()->except(['page', 'view', 'period', 'month', 'from', 'to']);
+    $keep = request()->except(['page', 'after', 'fragment', 'view', 'period', 'month', 'from', 'to']);
     $filterCount = count($filters);
     $isRange = $period->kind === 'range';
 @endphp
@@ -18,6 +17,10 @@
 
     <div x-data="{ filters: {{ ($filterCount || $isRange) ? 'true' : 'false' }} }" class="space-y-3">
         <x-period-switcher :period="$period" :route="$listRoute" :params="$keep" />
+        <div class="px-4 text-right text-xs sm:px-0">
+            @if ($period->kind === 'all')<a href="{{ route($listRoute, $keep + ['view' => 'monthly']) }}" class="font-medium text-brand-600">This month only</a>
+            @else<a href="{{ route($listRoute, $keep + ['view' => 'all']) }}" class="font-medium text-brand-600">All transactions</a>@endif
+        </div>
 
         <div class="grid {{ auth()->user()->income_enabled ? 'grid-cols-3' : 'grid-cols-1' }} divide-x bg-white py-3 text-center shadow-sm sm:rounded-lg">
             @if (auth()->user()->income_enabled)<div><p class="text-xs text-gray-500">Income</p><x-money :amount="$income" type="income" /></div>@endif
@@ -96,20 +99,31 @@
             </form>
         </x-card>
 
-        @forelse ($days as $date => $items)
-            <div class="bg-white shadow-sm sm:rounded-lg overflow-hidden">
-                <p class="bg-gray-50 px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-gray-500">{{ \Illuminate\Support\Carbon::parse($date)->format('D, j M') }}</p>
-                <div class="divide-y">
-                    @foreach ($items as $transaction)
-                        <x-transaction-row :transaction="$transaction" :show-creator="$isFamily" />
-                    @endforeach
-                </div>
+        <div x-data="{ next: @js($transactions->nextPageUrl()), busy: false,
+                async more() {
+                    if (! this.next || this.busy) return;
+                    this.busy = true;
+                    try {
+                        const r = await fetch(this.next, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                        if (! r.ok) throw 0;
+                        this.$refs.rows.insertAdjacentHTML('beforeend', await r.text());
+                        this.next = r.headers.get('X-Next-Url') || null;
+                    } catch (e) { location.href = this.next; }
+                    this.busy = false;
+                } }" class="space-y-3">
+            <div x-ref="rows" class="space-y-3">
+                @if ($transactions->isEmpty())
+                    <p class="py-8 text-center text-gray-500">No transactions in this period.</p>
+                @else
+                    @include('transactions._rows')
+                @endif
             </div>
-        @empty
-            <p class="py-8 text-center text-gray-500">No transactions in this period.</p>
-        @endforelse
-
-        {{ $transactions->links() }}
+            @if ($transactions->hasMorePages())
+                <div x-init="new IntersectionObserver(e => e[0].isIntersecting && more(), { rootMargin: '300px' }).observe($el)" class="text-center">
+                    <a x-show="next" href="{{ $transactions->nextPageUrl() }}" @click.prevent="more()" class="text-sm font-medium text-brand-600">Load more</a>
+                </div>
+            @endif
+        </div>
     </div>
 
     <x-fab :href="route('transactions.create', ['scope' => $scope])" wide label="Add transaction" />

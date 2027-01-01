@@ -96,7 +96,7 @@
                 <p class="px-4 py-4 text-center text-sm text-gray-500">No transactions this month.</p>
             @endforelse
         </div>
-        @if ($latest->isNotEmpty())<a href="{{ route($listRoute, ['month' => $m]) }}" class="mt-2 block text-center text-sm font-medium text-brand-600">See all</a>@endif
+        @if ($latest->isNotEmpty())<a href="{{ route($listRoute) }}" class="mt-2 block text-center text-sm font-medium text-brand-600">See all</a>@endif
     </x-card>
     </div>
     <div class="contents lg:flex lg:flex-col lg:gap-3">

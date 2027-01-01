@@ -13,19 +13,20 @@ use App\Support\Money;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class TransactionController extends Controller
 {
     // "My Money": personal transactions plus the user's own accounts.
-    public function index(TransactionFilterRequest $request, ListTransactions $list): View
+    public function index(TransactionFilterRequest $request, ListTransactions $list): View|Response
     {
         return $this->list($request, $list, 'personal');
     }
 
     // "Family": the household's transactions. The household comes from membership, never from the URL.
-    public function family(TransactionFilterRequest $request, ListTransactions $list): View|RedirectResponse
+    public function family(TransactionFilterRequest $request, ListTransactions $list): View|Response|RedirectResponse
     {
         return $request->user()->household() ? $this->list($request, $list, 'family') : redirect()->route('household.index');
     }
@@ -95,14 +96,23 @@ class TransactionController extends Controller
         return $this->backToList($transaction);
     }
 
-    private function list(TransactionFilterRequest $request, ListTransactions $list, string $scope): View
+    private function list(TransactionFilterRequest $request, ListTransactions $list, string $scope): View|Response
     {
         $user = $request->user();
         $household = $user->household();
         $filters = $request->filters();
         $period = $request->period();
 
-        return view('transactions.index', $list->handle($user, $scope, $period, $filters) + [
+        $data = $list->handle($user, $scope, $period, $filters);
+        $data['transactions']->appends('after', $data['transactions']->getCollection()->last()?->date->format('Y-m'));
+        $data['after'] = (string) $request->query('after');
+
+        if ($request->ajax() || $request->boolean('fragment')) {
+            return response(view('transactions._rows', $data + ['isFamily' => $scope === 'family']))
+                ->header('X-Next-Url', (string) $data['transactions']->nextPageUrl());
+        }
+
+        return view('transactions.index', $data + [
             'scope' => $scope, 'period' => $period, 'filters' => $filters,
             'household' => $scope === 'family' ? $household : null,
             'filterAccounts' => $user->accounts()->orderBy('name')->get(),
