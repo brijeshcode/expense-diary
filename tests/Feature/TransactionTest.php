@@ -264,12 +264,13 @@ it('lists all months newest first with full month totals, across pages', functio
     }
     makeTxn(array_merge($base, ['date' => '2026-11-05', 'amount' => 25000]));
     makeTxn(array_merge($base, ['date' => '2026-11-06', 'amount' => 5000, 'type' => 'income']));
+    makeTxn(array_merge($base, ['date' => '2026-11-07', 'amount' => 50000]));
 
     $page1 = $this->actingAs($u)->get('/transactions')->assertOk();
     $page1->assertSee('DEC 2026')->assertDontSee('NOV 2026')->assertSee('₹55')->assertSee('Load more');
 
     $frag = $this->actingAs($u)->get('/transactions?page=2&after=2026-12&fragment=1')->assertOk();
-    $frag->assertDontSee('<html', false)->assertDontSee('DEC 2026')->assertSee('NOV 2026')->assertSee('₹250');
+    $frag->assertDontSee('<html', false)->assertDontSee('DEC 2026')->assertSee('NOV 2026')->assertSee('₹750');
     expect($frag->headers->get('X-Next-Url'))->toBe('');
 
     $this->actingAs($u)->get('/transactions?page=2&after=2026-12', ['X-Requested-With' => 'XMLHttpRequest'])->assertDontSee('<html', false);

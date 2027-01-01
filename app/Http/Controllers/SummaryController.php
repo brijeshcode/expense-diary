@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Dashboard\BuildSummary;
+use App\Actions\Dashboard\DailySpend;
 use App\Actions\Dashboard\PeriodSpend;
 use App\Support\Period;
 use Illuminate\Http\RedirectResponse;
@@ -22,7 +23,8 @@ class SummaryController extends Controller
         $period = Period::fromQuery($request->query());
 
         $bars = PeriodSpend::range($request->query('bars'));
+        $heat = DailySpend::range($request->query('heat'));
 
-        return view('summary.index', $summary->handle($request->user(), $scope, $period, $bars) + ['scope' => $scope, 'period' => $period, 'inHousehold' => $inHousehold, 'barsRange' => $bars]);
+        return view('summary.index', $summary->handle($request->user(), $scope, $period, $bars, $heat) + ['scope' => $scope, 'period' => $period, 'inHousehold' => $inHousehold, 'barsRange' => $bars, 'heat' => $heat]);
     }
 }

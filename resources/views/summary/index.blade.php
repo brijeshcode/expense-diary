@@ -74,6 +74,8 @@
 
         </div>
 
+        <x-card><x-spend-heatmap :days="$days" :heat="$heat" :years="array_map('strval', $heatYears)" :list-route="$listRoute" /></x-card>
+
         <x-card>
             <h3 class="mb-3 text-lg font-medium text-gray-900">{{ $period->kind === 'all' ? 'Spend by category' : 'Top Spend Areas' }}</h3>
             @if ($areas)
