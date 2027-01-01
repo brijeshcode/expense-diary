@@ -315,22 +315,22 @@ it('imports the Moneyview sample end to end', function () {
 
     $id = uploadTsv($this, $user, csvFixture('moneyview_sample.tsv'));
     $this->post("/import/{$id}/map", ['mapping' => (new ImportMapper)->moneyviewMapping((new ImportMapper)->moneyviewColumns((new CsvReader)->read(csvFixture('moneyview_sample.tsv'))['headers'])), 'format' => 'Y/M/d'])->assertRedirect();
-    $this->get("/import/{$id}/categories")->assertOk()->assertSee('OBC ORBC-x0222');
+    $this->get("/import/{$id}/categories")->assertOk()->assertSee('Demo Bank DEMO-x1234');
     $this->post("/import/{$id}/run")->assertRedirect('/import/result');
 
     $t = Transaction::orderBy('date')->orderBy('id')->get();
     expect($t)->toHaveCount(5)
-        ->and($t->pluck('date')->map->format('Y-m-d')->all())->toBe(['2017-10-16', '2017-10-17', '2017-10-17', '2017-10-18', '2017-10-18'])
-        ->and($t->pluck('amount')->all())->toBe([25000, 252000, 39900, 65000, 5600])
-        ->and($t[0]->description)->toBe('Bike ⛽ petrol')
+        ->and($t->pluck('date')->map->format('Y-m-d')->all())->toBe(['2026-03-05', '2026-03-06', '2026-03-06', '2026-03-07', '2026-03-07'])
+        ->and($t->pluck('amount')->all())->toBe([12000, 4500, 29900, 85000, 9550])
+        ->and($t[0]->description)->toBe('Bus pass 🚌')
         ->and($t->pluck('note')->filter()->all())->toBe([]);
 
-    expect(Category::where('user_id', $user->id)->where('name', 'Milk')->first()?->icon)->toBe('milk');
-    $obc = Account::where('user_id', $user->id)->where('name', 'OBC ORBC-x0222')->first();
+    expect(Category::where('user_id', $user->id)->where('name', 'Newspaper')->first()?->icon)->toBe('circle');
+    $obc = Account::where('user_id', $user->id)->where('name', 'Demo Bank DEMO-x1234')->first();
     expect($obc->type->value)->toBe('bank')
         ->and(Account::where('user_id', $user->id)->where('name', 'Cash')->count())->toBe(1)
         ->and($t[0]->account_id)->toBe($existingCash->id)
-        ->and($t->firstWhere('amount', 39900)->account_id)->toBe($obc->id);
+        ->and($t->firstWhere('amount', 29900)->account_id)->toBe($obc->id);
 });
 
 it('maps Moneyview credit to income, skips zero amounts and transfers, and is idempotent', function () {
