@@ -104,3 +104,12 @@ it('blocks deleting a category that is in use but deletes an unused one', functi
     $this->actingAs($user)->delete("/categories/{$unused->id}")->assertRedirect();
     expect(Category::find($unused->id))->toBeNull();
 });
+
+it('renders every grouped icon and keeps the palette large', function () {
+    foreach (config('money.icon_groups') as $names) {
+        foreach ($names as $icon) {
+            expect(svg('lucide-'.$icon)->toHtml())->toContain('<svg');
+        }
+    }
+    expect(config('money.colors'))->toHaveCount(36)->and(config('money.icons'))->toContain('utensils', 'circle');
+});
