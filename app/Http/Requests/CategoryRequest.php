@@ -19,7 +19,7 @@ class CategoryRequest extends FormRequest
             'name' => ['required', 'string', 'max:60'],
             'type' => ['required', Rule::enum(CategoryType::class)],
             'icon' => ['required', Rule::in(config('money.icons'))],
-            'color' => ['required', Rule::in(config('money.colors'))],
+            'color' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'is_quick' => ['sometimes', 'boolean'],
             'scope' => ['sometimes', Rule::in(['personal', 'family'])],
         ];

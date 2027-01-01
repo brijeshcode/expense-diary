@@ -12,7 +12,7 @@
             <div class="flex items-center gap-3">
                 <span class="inline-flex h-12 w-12 items-center justify-center rounded-full text-white" :style="'background-color:' + color">
                     @foreach (config('money.icons') as $name)
-                        <span x-show="icon === '{{ $name }}'">@svg('lucide-'.$name, 'h-6 w-6')</span>
+                        <span x-show="icon === '{{ $name }}'"><x-glyph :name="$name" class="h-6 w-6" /></span>
                     @endforeach
                 </span>
                 <div class="flex-1">

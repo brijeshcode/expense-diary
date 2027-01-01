@@ -28,9 +28,6 @@ it('only uses icons and colours from the fixed lists', function () {
     foreach (array_merge(SeedDefaultCategories::EXPENSE, SeedDefaultCategories::INCOME) as [, $icon]) {
         expect(config('money.icons'))->toContain($icon);
     }
-    foreach (SeedDefaultCategories::INCOME as [, , $color]) {
-        expect(config('money.colors'))->toContain($color);
-    }
 });
 
 it('gives personal and family defaults the same name to colour map', function () {
@@ -57,7 +54,7 @@ it('seeds the same colours regardless of palette size', function () {
 
 it('renders every default and curated icon', function () {
     foreach (array_unique([...config('money.icons'), ...array_column(SeedDefaultCategories::EXPENSE, 1)]) as $icon) {
-        expect(svg('lucide-'.$icon)->toHtml())->toContain('<svg');
+        expect(Blade::render('<x-glyph name="'.$icon.'" />'))->toContain('<svg');
     }
 });
 
@@ -88,7 +85,7 @@ it('creates a personal category and rejects bad icon or colour', function () {
     $this->actingAs($user)->post('/categories', ['name' => 'Pets', 'type' => 'expense', 'icon' => 'paw-print', 'color' => '#ef4444', 'scope' => 'personal'])->assertRedirect();
     expect(Category::firstWhere('name', 'Pets')->user_id)->toBe($user->id);
 
-    $this->actingAs($user)->post('/categories', ['name' => 'X', 'type' => 'expense', 'icon' => 'nope', 'color' => '#123456'])
+    $this->actingAs($user)->post('/categories', ['name' => 'X', 'type' => 'expense', 'icon' => 'nope', 'color' => 'red'])
         ->assertSessionHasErrors(['icon', 'color']);
 });
 
@@ -131,8 +128,54 @@ it('blocks deleting a category that is in use but deletes an unused one', functi
 it('renders every grouped icon and keeps the palette large', function () {
     foreach (config('money.icon_groups') as $names) {
         foreach ($names as $icon) {
-            expect(svg('lucide-'.$icon)->toHtml())->toContain('<svg');
+            expect(Blade::render('<x-glyph name="'.$icon.'" />'))->toContain('<svg');
         }
     }
-    expect(config('money.colors'))->toHaveCount(36)->and(config('money.icons'))->toContain('utensils', 'circle');
+    expect(config('money.colors'))->toHaveCount(40)->and(config('money.icons'))->toContain('utensils', 'circle');
+});
+
+it('renders custom and lucide icons through the icon component', function () {
+    foreach (config('money.custom_icons') as $icon) {
+        expect(config('money.icons'))->toContain($icon)
+            ->and(Blade::render('<x-glyph name="'.$icon.'" />'))->toContain('<svg');
+    }
+    foreach (config('money.icons') as $icon) {
+        expect(Blade::render('<x-glyph name="'.$icon.'" />'))->toContain('<svg');
+    }
+    expect(config('money.icon_groups')['Home & Bills'])->toContain('lpg-cylinder')
+        ->and(collect(SeedDefaultCategories::EXPENSE)->firstWhere(0, 'Gas Cylinder')[1])->toBe('lpg-cylinder');
+});
+
+it('accepts any hex colour and rejects malformed ones', function () {
+    $user = User::factory()->create();
+    $base = ['name' => 'Custom', 'type' => 'expense', 'icon' => 'tag'];
+
+    $this->actingAs($user)->post('/categories', $base + ['color' => '#A1b2C3'])->assertSessionDoesntHaveErrors();
+    expect(Category::firstWhere('name', 'Custom')->color)->toBe('#A1b2C3');
+
+    foreach (['#12345', '123456', '#GGGGGG', 'red', '#1234567'] as $bad) {
+        $this->actingAs($user)->post('/categories', $base + ['color' => $bad])->assertSessionHasErrors('color');
+    }
+});
+
+it('shows family tab only for household members and validates scope', function () {
+    $user = User::factory()->create();
+    (new SeedDefaultCategories)->handle($user);
+    $this->actingAs($user)->get('/categories?scope=family')->assertOk()->assertDontSee('>Family<', false)->assertSee('Grocery');
+
+    $household = Household::factory()->create();
+    $household->users()->attach($user, ['role' => 'owner', 'joined_at' => now()]);
+    makeCategory($household)->update(['name' => 'FamilyOnlyCat']);
+    $this->actingAs($user)->get('/categories?scope=family')->assertOk()->assertSee('FamilyOnlyCat')->assertSee('Family');
+    $this->actingAs($user)->get('/categories?scope=bogus')->assertOk()->assertDontSee('FamilyOnlyCat');
+});
+
+it('keeps a stored off-palette colour valid and selected on edit', function () {
+    $user = User::factory()->create();
+    $cat = makeCategory($user);
+    $cat->update(['color' => '#123abc']);
+    expect(config('money.colors'))->not->toContain('#123abc');
+
+    $this->actingAs($user)->get("/categories/{$cat->id}/edit")->assertOk()->assertSee('#123abc');
+    $this->actingAs($user)->put("/categories/{$cat->id}", ['name' => 'N', 'type' => 'expense', 'icon' => 'tag', 'color' => '#123abc'])->assertSessionDoesntHaveErrors();
 });

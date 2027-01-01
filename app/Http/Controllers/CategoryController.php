@@ -14,20 +14,24 @@ class CategoryController extends Controller
 {
     public function index(Request $request): View
     {
-        $household = $request->user()->household();
+        $user = $request->user();
+        $household = $user->household();
+        $scope = $request->query('scope') === 'family' && $household ? 'family' : 'personal';
 
         return view('categories.index', [
-            'personal' => $request->user()->categories()->orderBy('name')->get(),
-            'family' => $household?->categories()->orderBy('name')->get(),
+            'scope' => $scope,
+            'hasHousehold' => (bool) $household,
+            'categories' => ($scope === 'family' ? $household->categories() : $user->categories())->orderBy('name')->get(),
         ]);
     }
 
     public function create(Request $request): View
     {
         $scope = $request->query('scope') === 'family' ? 'family' : 'personal';
+        $type = $request->query('type') === 'income' ? 'income' : 'expense';
 
         return view('categories.form', [
-            'category' => new Category(['type' => 'expense', 'icon' => config('money.icons')[0], 'color' => config('money.colors')[0]]),
+            'category' => new Category(['type' => $type, 'icon' => config('money.icons')[0], 'color' => config('money.colors')[0]]),
             'scope' => $scope,
             'hasHousehold' => (bool) $request->user()->household(),
         ]);
