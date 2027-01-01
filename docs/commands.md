@@ -27,3 +27,6 @@ vendor/bin/pest tests/Feature/HouseholdTest.php
 ```
 php artisan imports:prune   # delete uploaded import files older than 24h (scheduled daily)
 ```
+
+## PWA
+Install prompt, service worker and PIN lock's background check need HTTPS in production (localhost works for testing). Icons are plain PNGs in `public/icons/`.

@@ -1,0 +1,56 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\View\View;
+
+class PinController extends Controller
+{
+    private const MAX_ATTEMPTS = 5;
+
+    public function show(Request $request): View|RedirectResponse
+    {
+        return $request->user()->pin_hash ? view('pin.show') : redirect()->route('dashboard');
+    }
+
+    public function unlock(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        $request->validate(['pin' => ['required', 'digits:4']]);
+
+        if ($user->pin_hash && Hash::check($request->input('pin'), $user->pin_hash)) {
+            $request->session()->forget('pin_attempts');
+            $request->session()->regenerate();
+            $request->session()->put('pin_last_activity', now()->timestamp);
+
+            return redirect()->intended(route('dashboard'));
+        }
+
+        // Counted per session: a fresh session needs a password login.
+        $request->session()->increment('pin_attempts');
+
+        if ($request->session()->get('pin_attempts') >= self::MAX_ATTEMPTS) {
+            return $this->logout($request, 'Too many attempts. Log in with your password.');
+        }
+
+        return redirect()->route('pin.show')->withErrors(['pin' => __('Wrong PIN.')]);
+    }
+
+    public function forgot(Request $request): RedirectResponse
+    {
+        return $this->logout($request, 'Log in with your password, then reset your PIN in Settings.');
+    }
+
+    private function logout(Request $request, string $message): RedirectResponse
+    {
+        Auth::guard('web')->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('login')->with('status', $message);
+    }
+}

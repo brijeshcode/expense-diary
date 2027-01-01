@@ -25,3 +25,8 @@
 
 ## Phase 6: import
 - [x] CSV import from Moneyview export (format-tolerant: /import, column mapping, category/account matching, idempotent via import_hash)
+
+## Extras
+- [x] More category colours (36) and grouped, searchable icon picker (~196 Lucide icons)
+- [x] PIN lock (settings, `/pin` lock screen, timeout, rate limit) on top of login
+- [x] PWA: manifest, icons, service worker (static only), offline page, install button
