@@ -26,6 +26,22 @@ Alpine.data('installApp', () => ({
     },
 }));
 
+// Theme switch: circular reveal from `el` via View Transitions; instant when unsupported or reduced motion.
+window.setTheme = (theme, el) => {
+    const run = () => {
+        try { localStorage.setItem('theme', theme); } catch (e) {}
+        window.applyTheme();
+    };
+    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return run();
+    const r = el.getBoundingClientRect();
+    const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    document.startViewTransition(run).ready.then(() => document.documentElement.animate(
+        { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+        { duration: 500, easing: 'ease-in-out', pseudoElement: '::view-transition-new(root)' },
+    ));
+};
+
 Alpine.start();
 
 if ('serviceWorker' in navigator && window.isSecureContext) {

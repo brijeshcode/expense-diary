@@ -18,6 +18,13 @@
     </x-slot>
 
     <div x-data="{ sheet: false, tab: null }" @keydown.escape.window="sheet = false" class="space-y-3">
+        @if ($inHousehold)
+            <div id="scope-toggle" class="px-4 sm:px-0" x-data="{ scope: '{{ $scope }}' }"
+                x-init="$watch('scope', v => { const u = new URL(location.href); u.searchParams.set('scope', v); location.href = u; })">
+                <x-segmented name="scope_toggle" :options="['personal' => 'Personal', 'family' => 'Family']" model="scope" />
+            </div>
+        @endif
+
         <div class="flex items-center gap-2 px-4 sm:px-0">
             <form method="GET" action="{{ route('summary') }}" class="flex-1">
                 <input type="hidden" name="scope" value="{{ $scope }}">
