@@ -97,8 +97,8 @@
             <section class="hero hero--collage" data-enter aria-labelledby="hero-h">
                 <div class="wrap"><div class="hero-text grid hero__grid">
                     <div class="hero__text span-5">
-                        <h1 id="hero-h">Personal finance app for families in India</h1>
-                        <p class="hero__lead">Keep your own spending in a personal list and the household budget in a shared one. Free, with <span data-m-count>109</span> ready categories in rupees.</p>
+                        <h1 id="hero-h">Expense tracker that keeps family money apart</h1>
+                        <p class="hero__lead">Expense tracker and budget app for families in India. Keep your own spending in a personal list and the household budget in a shared one. Free, with <span data-m-count>109</span> ready categories in rupees.</p>
                         <div class="btn-row">
                             <a class="btn btn--primary" href="{{ route('register') }}">Create your account<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
                             <a class="btn btn--secondary" href="{{ route('login') }}">Log in</a>
@@ -213,7 +213,7 @@
                         <h2 id="track-h">Bills, goals and a PIN lock.</h2>
                     </div>
                     <div class="grid">
-                        <article class="card card--row card--open span-4">
+                        <article class="feat span-4">
                             <h3>Bill and EMI reminders</h3>
                             <p>Bills and EMIs show how many days are left, so nothing goes late.</p>
                             <div class="panel" data-m-loop>
@@ -227,7 +227,7 @@
                                 </div></div>
                             </div>
                         </article>
-                        <article class="card card--row card--open span-4">
+                        <article class="feat span-4">
                             <h3>Savings goals that fill</h3>
                             <p>Add money to a goal and the bar moves towards its target.</p>
                             <div class="panel" data-m-loop>
@@ -240,7 +240,7 @@
                                 </div></div>
                             </div>
                         </article>
-                        <article class="card card--row card--open span-4">
+                        <article class="feat span-4">
                             <h3>PIN lock for the app</h3>
                             <p>Set a 4-digit PIN. The app asks for it when you come back.</p>
                             <div class="panel" data-m-loop>
@@ -263,7 +263,7 @@
                         <h2 id="more-h">Bring your history and your family.</h2>
                     </div>
                     <div class="grid">
-                        <article class="card card--row card--open span-4" id="import">
+                        <article class="feat span-4" id="import">
                             <h3>Moneyview CSV import</h3>
                             <p>Upload the export and each row becomes a transaction in the right category.</p>
                             <div class="panel" data-m-loop>
@@ -279,7 +279,7 @@
                                 </div></div>
                             </div>
                         </article>
-                        <article class="card card--row card--open span-4">
+                        <article class="feat span-4">
                             <h3>Family groups with invite codes</h3>
                             <p>Share the invite code and everyone joins the same shared list and budget.</p>
                             <div class="panel" data-m-loop>
@@ -302,7 +302,7 @@
                                 </div></div>
                             </div>
                         </article>
-                        <article class="card card--row card--open span-4" id="install">
+                        <article class="feat span-4" id="install">
                             <h3>Installable app, dark mode, backups</h3>
                             <p>Add it to your home screen, switch to dark mode in one tap, and export your data whenever you like. Backups run daily.</p>
                             <div class="panel" data-m-loop>
