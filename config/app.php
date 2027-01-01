@@ -15,7 +15,7 @@ return [
 
     'name' => env('APP_NAME', 'Expense Diary'),
 
-    'developer_linkedin' => env('DEVELOPER_LINKEDIN_URL'),
+    'developer_linkedin' => env('DEVELOPER_LINKEDIN_URL', 'https://www.linkedin.com/in/brijesh-it/'),
 
     /*
     |--------------------------------------------------------------------------
