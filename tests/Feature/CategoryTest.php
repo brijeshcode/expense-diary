@@ -10,8 +10,8 @@ it('seeds default personal categories on registration', function () {
     $this->post('/register', ['name' => 'T', 'email' => 't@example.com', 'password' => 'password123', 'password_confirmation' => 'password123']);
 
     $user = User::firstWhere('email', 't@example.com');
-    expect(Category::where('user_id', $user->id)->where('type', 'expense')->count())->toBe(85)
-        ->and(Category::where('user_id', $user->id)->where('type', 'income')->count())->toBe(6)
+    expect(Category::where('user_id', $user->id)->where('type', 'expense')->count())->toBe(count(SeedDefaultCategories::EXPENSE))
+        ->and(Category::where('user_id', $user->id)->where('type', 'income')->count())->toBe(count(SeedDefaultCategories::INCOME))
         ->and(Category::where('user_id', $user->id)->where('name', 'Grocery')->exists())->toBeTrue();
 });
 
@@ -20,7 +20,7 @@ it('seeds default family categories on household creation', function () {
     $this->actingAs($user)->post('/family', ['name' => 'Fam']);
 
     $household = $user->household();
-    expect(Category::where('household_id', $household->id)->count())->toBe(91)
+    expect(Category::where('household_id', $household->id)->count())->toBe(count(SeedDefaultCategories::EXPENSE) + count(SeedDefaultCategories::INCOME))
         ->and(Category::where('household_id', $household->id)->whereNotNull('user_id')->exists())->toBeFalse();
 });
 
@@ -40,7 +40,7 @@ it('gives personal and family defaults the same name to colour map', function ()
     $personal = $map(Category::where('user_id', $user->id)->where('type', 'expense')->get());
     $family = $map(Category::where('household_id', $household->id)->where('type', 'expense')->get());
 
-    expect($personal)->toHaveCount(85)->toBe($family);
+    expect($personal)->toHaveCount(count(SeedDefaultCategories::EXPENSE))->toBe($family);
 });
 
 it('seeds the same colours regardless of palette size', function () {
@@ -58,13 +58,19 @@ it('renders every default and curated icon', function () {
     }
 });
 
-it('seeds the quick expense set and income as quick', function () {
+it('seeds identical categories for a new user and household, matching the defaults', function () {
     $user = User::factory()->create();
+    $household = Household::factory()->create();
     (new SeedDefaultCategories)->handle($user);
+    (new SeedDefaultCategories)->handle($household);
 
-    expect(Category::where('user_id', $user->id)->where('type', 'expense')->where('is_quick', true)->pluck('name')->sort()->values()->all())
-        ->toBe(collect(SeedDefaultCategories::QUICK)->sort()->values()->all())
-        ->and(Category::where('user_id', $user->id)->where('type', 'income')->where('is_quick', false)->exists())->toBeFalse();
+    $set = fn ($col, $id) => Category::where($col, $id)->get()
+        ->map(fn ($c) => "{$c->type->value}|{$c->name}|{$c->icon}|{$c->color}|".(int) $c->is_quick)->sort()->values()->all();
+    $expected = collect(['expense' => SeedDefaultCategories::EXPENSE, 'income' => SeedDefaultCategories::INCOME])
+        ->flatMap(fn ($rows, $type) => array_map(fn ($r) => "$type|$r[0]|$r[1]|$r[2]|".(int) $r[3], $rows))->sort()->values()->all();
+
+    expect($set('user_id', $user->id))->toBe($expected)
+        ->and($set('household_id', $household->id))->toBe($expected);
 });
 
 it('makes new categories quick by default and toggles quick', function () {

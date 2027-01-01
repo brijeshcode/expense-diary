@@ -325,7 +325,7 @@ it('imports the Moneyview sample end to end', function () {
         ->and($t[0]->description)->toBe('Bike ⛽ petrol')
         ->and($t->pluck('note')->filter()->all())->toBe([]);
 
-    expect(Category::where('user_id', $user->id)->where('name', 'Milk')->first()?->icon)->toBe('circle');
+    expect(Category::where('user_id', $user->id)->where('name', 'Milk')->first()?->icon)->toBe('milk');
     $obc = Account::where('user_id', $user->id)->where('name', 'OBC ORBC-x0222')->first();
     expect($obc->type->value)->toBe('bank')
         ->and(Account::where('user_id', $user->id)->where('name', 'Cash')->count())->toBe(1)
