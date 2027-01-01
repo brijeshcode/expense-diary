@@ -129,3 +129,22 @@ it('settings page is behind the lock and never leaks the hash', function () {
     unlocked($user)->get('/settings')->assertOk()->assertDontSee($user->pin_hash);
     expect($user->toArray())->not->toHaveKey('pin_hash');
 });
+
+it('shows remaining attempts after a wrong pin', function () {
+    $this->actingAs(pinUser());
+    $this->post('/pin', ['pin' => '0000']);
+    $this->get('/pin')->assertSee('Wrong PIN. 4 tries left.');
+    foreach (range(1, 3) as $i) {
+        $this->post('/pin', ['pin' => '0000']);
+    }
+    $this->get('/pin')->assertSee('Wrong PIN. 1 try left.');
+});
+
+it('pin screen has the live region, keys and greeting', function () {
+    $user = pinUser();
+    $this->actingAs($user)->get('/pin')->assertOk()
+        ->assertSee('aria-live="polite"', false)
+        ->assertSee('aria-label="7"', false)
+        ->assertSee('aria-label="Backspace"', false)
+        ->assertSee('Welcome back, '.explode(' ', $user->name)[0]);
+});
