@@ -290,3 +290,23 @@ html.dark .wx-theme .moon { opacity: 0; transform: rotate(60deg) scale(.6); }
   .wx-donut { gap: 12px; padding: 12px; } .wx-donut svg { width: 88px; height: 88px; }
 }
 #features, #features .panel { --p-h: 300px; } #track .panel { --p-h: 260px; }
+
+/* ---- round 3: hero feed, no overlap ---- */
+.wx-feed { height: 364px; }
+.wx-feed .wx-row { height: 52px; min-height: 52px; box-sizing: border-box; }
+.wx-feed__list { animation: wx-push var(--m-cycle) var(--ease) infinite both; }
+.hero__art [data-loop-old] { animation: none; }
+
+/* ---- round 3: plain feature columns (#track, #more), section heights, contrast ---- */
+.feat { display: grid; gap: var(--s-3); align-content: start; min-width: 0; }
+.feat > h3 { font-size: var(--t-card); }
+.feat > p { color: var(--muted); }
+.feat > .panel { margin-top: var(--s-4); border-radius: var(--r-lg); }
+html.dark { --p-muted: #b1bcb6; --wx-frag-muted: #b1bcb6; --p-inv-muted: #b1bcb6; }
+#free .wx-lede { color: var(--ink); }
+main > section.section:not(#lists) { min-height: min(100svh, 760px); display: flex; flex-direction: column; justify-content: center; }
+#free .wx-facts li { padding: var(--s-6) 0; font-size: calc(var(--t-lead) * 1.15); }
+#free h2.wx-big { font-size: clamp(48px, 9.6vw, 144px); }
+@media (max-width: 639px) {
+  main > section.section:not(#lists) { min-height: 100svh; }
+}

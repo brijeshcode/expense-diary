@@ -48,7 +48,7 @@
         </div>
         <div>
             <p class="wx-cap">Latest transactions</p>
-            <div class="wx-feed">
+            <div class="wx-feed"><div class="wx-feed__list">
                 @foreach ($new as [$k, $icon, $color, $title, $sub, $amt])
                     <div class="wx-row" data-loop-new="{{ $k }}">
                         <span class="wx-badge" style="background: {{ $color }}; {{ $icon === 'lpg-cylinder' ? 'color:#222' : '' }}"><x-glyph :name="$icon" class="wx-ic" /></span>
@@ -57,12 +57,13 @@
                     </div>
                 @endforeach
                 @foreach ($old as [$icon, $color, $title, $sub, $amt])
-                    <div class="wx-row" data-loop-old>
+                    <div class="wx-row">
                         <span class="wx-badge" style="background: {{ $color }}"><x-glyph :name="$icon" class="wx-ic" /></span>
                         <div class="wx-t"><b>{{ $title }}</b><small>{{ $sub }}</small></div>
                         <span class="wx-amt">{{ $r($amt) }}</span>
                     </div>
                 @endforeach
+            </div>
             </div>
         </div>
     </div>
