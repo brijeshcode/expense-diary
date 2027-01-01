@@ -109,7 +109,7 @@ All amounts are stored as integers in paise. Floats are never used for money.
 - Roadmap: [docs/roadmap.md](docs/roadmap.md)
 - Plan: [docs/plan.md](docs/plan.md); commands: [docs/commands.md](docs/commands.md); launch audit: [docs/launch-checklist.md](docs/launch-checklist.md)
 
-Built by Brijesh Chaturvedi. LinkedIn: LINKEDIN_URL <!-- TODO: lead to fill in -->
+Built by [Brijesh Chaturvedi](https://www.linkedin.com/in/brijesh-it/).
 
 ## License
 
