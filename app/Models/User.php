@@ -19,6 +19,8 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    protected $attributes = ['accounts_enabled' => true];
+
     public function households(): BelongsToMany
     {
         return $this->belongsToMany(Household::class)->withPivot('role', 'joined_at');
@@ -67,6 +69,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'monthly_budget' => 'integer',
+            'accounts_enabled' => 'boolean',
         ];
     }
 }

@@ -1,7 +1,7 @@
 @php
     $isFamily = $scope === 'family';
     $listRoute = $isFamily ? 'transactions.family' : 'transactions.index';
-    $keep = ['scope' => $scope];
+    $keep = ['scope' => $scope] + ($barsRange === '6' ? [] : ['bars' => $barsRange]);
     $views = ['weekly' => 'Weekly', 'monthly' => 'Monthly', 'yearly' => 'Yearly'];
     $current = $period->query()['view'];
     $years = range(max($firstYear, 1900), max(now()->year, $period->from->year));
@@ -35,6 +35,7 @@
                     @endforeach
                 </x-select-input>
             </form>
+            <a href="{{ route('summary', $keep + ['view' => 'all']) }}" @class(['inline-flex items-center rounded-md border px-3 py-2 text-sm font-medium shadow-sm', 'border-indigo-600 bg-indigo-600 text-white' => $period->kind === 'all', 'border-gray-300 bg-white text-gray-700' => $period->kind !== 'all'])>All time</a>
             <button type="button" @click="sheet = true" class="inline-flex items-center gap-1 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-sm">
                 @svg('lucide-calendar-range', 'h-4 w-4') Period
             </button>
@@ -47,11 +48,14 @@
             <div><p class="text-xs text-gray-500">Expense</p><x-money :amount="$spent" type="expense" /></div>
             <div><p class="text-xs text-gray-500">Balance</p><x-money :amount="$income - $spent" /></div>
         </div>
+        @if ($period->kind === 'all')
+            <p class="px-4 text-center text-sm text-gray-500 sm:px-0">{{ number_format($count) }} {{ Str::plural('transaction', $count) }}@if ($since) · Since {{ $since->format('M Y') }}@endif</p>
+        @endif
 
         <div class="space-y-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0">
         <div class="space-y-3">
         @if ($bars)
-            <x-card><x-month-bars :series="$bars" /></x-card>
+            <x-card><x-month-bars :series="$bars" :range="$barsRange" /></x-card>
         @endif
 
         <x-card>
@@ -71,7 +75,7 @@
         </div>
 
         <x-card>
-            <h3 class="mb-3 text-lg font-medium text-gray-900">Top Spend Areas</h3>
+            <h3 class="mb-3 text-lg font-medium text-gray-900">{{ $period->kind === 'all' ? 'Spend by category' : 'Top Spend Areas' }}</h3>
             @if ($areas)
                 <div class="flex justify-center">
                     <x-donut :slices="collect($areas)->map(fn ($a) => ['bp' => $a['bp'], 'color' => $a['category']->color])->all()">
@@ -81,7 +85,7 @@
                 </div>
                 <div class="mt-3 divide-y">
                     @foreach ($areas as $area)
-                        <x-area-row :area="$area" :params="$period->query()" :vs="$period->previousName()" />
+                        <x-area-row :area="$area" :params="$period->query()" :vs="$period->previousName()" :all-time="$period->kind === 'all'" />
                     @endforeach
                 </div>
             @else

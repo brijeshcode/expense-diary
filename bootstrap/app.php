@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureAccountsEnabled;
 use App\Http\Middleware\EnsurePinUnlocked;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -13,7 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->alias(['pin' => EnsurePinUnlocked::class]);
+        $middleware->alias(['pin' => EnsurePinUnlocked::class, 'accounts' => EnsureAccountsEnabled::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\Dashboard\BuildDashboard;
 use App\Actions\Dashboard\CategorySpend;
+use App\Actions\Dashboard\PeriodSpend;
 use App\Models\Category;
 use App\Support\Period;
 use Illuminate\Http\RedirectResponse;
@@ -40,8 +41,9 @@ class DashboardController extends Controller
     {
         $this->authorize('manage', $category);
         $period = Period::fromQuery($request->query());
+        $bars = PeriodSpend::range($request->query('bars'));
 
-        return view('dashboard.category', $action->handle($request->user(), $category, $period) + ['category' => $category, 'period' => $period]);
+        return view('dashboard.category', $action->handle($request->user(), $category, $period, $bars) + ['category' => $category, 'period' => $period, 'barsRange' => $bars]);
     }
 
     private function show(Request $request, BuildDashboard $dashboard, string $scope): View|RedirectResponse
@@ -52,8 +54,10 @@ class DashboardController extends Controller
         }
         $month = $this->month($request);
 
-        return view('dashboard.show', $dashboard->handle($request->user(), $scope, $month) + [
-            'scope' => $scope, 'month' => $month, 'household' => $scope === 'family' ? $household : null,
+        $bars = PeriodSpend::range($request->query('bars'));
+
+        return view('dashboard.show', $dashboard->handle($request->user(), $scope, $month, $bars) + [
+            'scope' => $scope, 'month' => $month, 'barsRange' => $bars, 'household' => $scope === 'family' ? $household : null,
         ]);
     }
 

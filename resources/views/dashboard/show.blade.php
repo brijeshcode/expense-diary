@@ -3,6 +3,7 @@
     $dash = $isFamily ? 'family.dashboard' : 'dashboard';
     $listRoute = $isFamily ? 'transactions.family' : 'transactions.index';
     $m = $month->format('Y-m');
+    $keep = $barsRange === '6' ? [] : ['bars' => $barsRange];
 @endphp
 <x-app-layout wide>
     <x-slot name="header">
@@ -17,7 +18,7 @@
         </div>
     </x-slot>
 
-    <x-month-switcher :month="$month" :route="$dash" />
+    <x-month-switcher :month="$month" :route="$dash" :params="$keep" />
 
     {{-- Mobile: one column ordered by order-N. lg+: two columns (the wrappers stop being display: contents). --}}
     <div class="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
@@ -50,8 +51,8 @@
             </div>
         </div>
         <div x-show="slide === 1" x-cloak class="lg:!hidden">
-            <p class="mb-2 text-sm font-medium text-gray-700">Last 6 months</p>
-            <x-month-bars :series="$series" />
+            <p class="mb-2 text-sm font-medium text-gray-700">Spend trend</p>
+            <x-month-bars :series="$series" :range="$barsRange" />
         </div>
         <div class="mt-3 flex justify-center gap-2 lg:hidden">
             @foreach ([0, 1] as $i)
@@ -63,8 +64,10 @@
     <div class="order-2 grid grid-cols-3 divide-x bg-white py-3 text-center shadow-sm sm:rounded-lg lg:order-none">
         @if ($isFamily)
             <div><p class="text-xs text-gray-500">Members' spend</p><a href="#members" class="font-semibold text-indigo-600">{{ count($members) }} {{ Str::plural('member', count($members)) }}</a></div>
-        @else
+        @elseif (auth()->user()->accounts_enabled)
             <div><p class="text-xs text-gray-500">Account Balance</p><x-money :amount="$balance" /></div>
+        @else
+            <div><p class="text-xs text-gray-500">Income this month</p><x-money :amount="$income" type="income" /></div>
         @endif
         <a href="{{ route('bills.index', ['scope' => $scope]) }}" class="block">
             <p class="text-xs text-gray-500">Bills Due @if ($billsDue['overdue'])<span class="inline-block h-2 w-2 rounded-full bg-red-500" title="Overdue"></span>@endif</p>
@@ -77,7 +80,7 @@
         <div><p class="text-xs text-gray-500">Spend</p><x-money :amount="$spent" type="expense" /></div>
     </div>
 
-    <x-card title="Last 6 months" class="hidden lg:block"><x-month-bars :series="$series" /></x-card>
+    <x-card title="Spend trend" class="hidden lg:block"><x-month-bars :series="$series" :range="$barsRange" /></x-card>
 
     <x-card class="order-6 lg:order-none">
         <div class="mb-2 flex items-center justify-between">

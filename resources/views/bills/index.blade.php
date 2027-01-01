@@ -34,12 +34,14 @@
                                     @csrf
                                     <x-text-input name="amount" inputmode="decimal" :value="\App\Support\Money::toInput($bill->amount)" aria-label="Amount" />
                                     <x-text-input name="date" type="date" :value="now()->toDateString()" aria-label="Date" />
+                                    @if (auth()->user()->accounts_enabled)
                                     <x-select-input name="account_id" class="col-span-2" aria-label="Account">
                                         <option value="">No account</option>
                                         @foreach ($accounts as $account)
                                             <option value="{{ $account->id }}" @selected($bill->account_id === $account->id)>{{ $account->name }}</option>
                                         @endforeach
                                     </x-select-input>
+                                    @endif
                                     <x-primary-button class="col-span-2 justify-center">Confirm payment</x-primary-button>
                                 </form>
                             </details>

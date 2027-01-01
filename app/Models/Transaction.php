@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Actions\Dashboard\MonthlyTotals;
 use App\Enums\TransactionScope;
 use App\Enums\TransactionType;
 use App\Support\Period;
@@ -28,6 +29,29 @@ class Transaction extends Model
             'amount' => 'integer',
             'date' => 'date',
         ];
+    }
+
+    // Aggregates for old months are cached per holder; touching an old row (old or new date) retires them.
+    protected static function booted(): void
+    {
+        static::saved(fn (self $t) => $t->retireOldAggregates());
+        static::deleted(fn (self $t) => $t->retireOldAggregates());
+    }
+
+    private function retireOldAggregates(): void
+    {
+        $states = [[$this->date, $this->scope, $this->created_by, $this->household_id]];
+        if ($this->getOriginal('date')) {
+            $states[] = [$this->getOriginal('date'), $this->getOriginal('scope'), $this->getOriginal('created_by'), $this->getOriginal('household_id')];
+        }
+        $holders = [];
+        foreach ($states as [$date, $scope, $createdBy, $householdId]) {
+            if ($date && MonthlyTotals::isOld($date)) {
+                $holder = $scope === TransactionScope::Family ? ['household', $householdId] : ['user', $createdBy];
+                $holders[implode(':', $holder)] = $holder;
+            }
+        }
+        array_map(MonthlyTotals::bump(...), $holders);
     }
 
     public function account(): BelongsTo

@@ -26,8 +26,8 @@ class SaveBill
             throw ValidationException::withMessages(['category_id' => 'Choose an expense category of this scope.']);
         }
 
-        $accountId = $scope === 'personal' ? ($data['account_id'] ?? null) : null;
-        if ($accountId && ! Account::whereKey($accountId)->where('user_id', $user->id)->where('archived', false)->exists()) {
+        $accountId = $scope === 'personal' ? ($user->accounts_enabled ? ($data['account_id'] ?? null) : $bill?->account_id) : null;
+        if ($user->accounts_enabled && $accountId && ! Account::whereKey($accountId)->where('user_id', $user->id)->where('archived', false)->exists()) {
             throw ValidationException::withMessages(['account_id' => 'Choose one of your own active accounts.']);
         }
 

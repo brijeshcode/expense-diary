@@ -27,11 +27,15 @@ class SaveTransaction
         if ($data['amount'] <= 0) {
             $this->fail('amount', 'Amount must be greater than zero.');
         }
-        $accountId = $data['account_id'] ?? null;
-        if ($type === TransactionType::Transfer && ! $accountId) {
+        // Accounts switched off: no transfers, and the client's account is ignored (an edit keeps the link it already had).
+        if (! $user->accounts_enabled && $type === TransactionType::Transfer) {
+            $this->fail('type', 'Transfers need accounts. Enable accounts in Settings.');
+        }
+        $accountId = $user->accounts_enabled ? ($data['account_id'] ?? null) : $transaction?->account_id;
+        if ($user->accounts_enabled && $type === TransactionType::Transfer && ! $accountId) {
             $this->fail('account_id', 'Choose one of your own accounts.');
         }
-        if ($accountId && ! $this->ownsAccount($user, $accountId, $transaction === null)) {
+        if ($user->accounts_enabled && $accountId && ! $this->ownsAccount($user, $accountId, $transaction === null)) {
             $this->fail('account_id', 'Choose one of your own active accounts.');
         }
 

@@ -27,6 +27,7 @@
         <form method="POST" action="{{ route('import.map.save', $id) }}" class="space-y-3">
             @csrf
             @foreach ($fields as $field)
+                @continue($field === 'account' && ! auth()->user()->accounts_enabled)
                 <div class="grid grid-cols-3 items-center gap-3">
                     <x-input-label :for="'m-'.$field" :value="$labels[$field]" />
                     <x-select-input :id="'m-'.$field" :name="'mapping['.$field.']'" class="col-span-2">
