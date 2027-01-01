@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Account;
 use App\Models\Category;
 use App\Models\User;
 use Illuminate\Support\Facades\Process;
@@ -88,4 +89,18 @@ it('fails without writing a backup when mysqldump fails', function () {
 it('prints usage stats', function () {
     sampleWorld();
     $this->artisan('stats')->expectsOutputToContain('Households')->assertSuccessful();
+});
+
+it('hides the account of a member with accounts disabled in family exports', function () {
+    $w = sampleWorld();
+    $w['b']->forceFill(['accounts_enabled' => false])->save();
+    $bAcc = Account::factory()->create(['user_id' => $w['b']->id, 'name' => 'B-HIDDEN-BANK']);
+    makeTxn(['created_by' => $w['b']->id, 'scope' => 'family', 'household_id' => $w['household']->id, 'category_id' => $w['fam']->id, 'account_id' => $bAcc->id, 'description' => 'B-FAMILY-TXN']);
+    makeTxn(['created_by' => $w['a']->id, 'scope' => 'family', 'household_id' => $w['household']->id, 'category_id' => $w['fam']->id, 'account_id' => $w['acc']->id, 'description' => 'A-FAMILY-TXN']);
+
+    $csv = $this->actingAs($w['a'])->get('/transactions/export?scope=family')->assertOk()->streamedContent();
+    expect($csv)->toContain('B-FAMILY-TXN')->not->toContain('B-HIDDEN-BANK')->toContain($w['acc']->name);
+
+    $files = zipFiles($this->actingAs($w['a'])->get('/settings/export')->assertOk());
+    expect($files['family-transactions.csv'])->toContain('B-FAMILY-TXN')->not->toContain('B-HIDDEN-BANK')->toContain($w['acc']->name);
 });

@@ -25,7 +25,7 @@ class ExportTransactions
             /** @var Transaction $t */
             yield [
                 $t->date->toDateString(), $t->type->value, $t->scope->value, self::safe($t->description),
-                self::safe($t->category?->name), self::safe($t->account?->name), Money::toInput($t->amount), self::safe($t->note), self::safe($t->creator?->name),
+                self::safe($t->category?->name), $t->creator?->accounts_enabled ? self::safe($t->account?->name) : '', Money::toInput($t->amount), self::safe($t->note), self::safe($t->creator?->name),
             ];
         }
     }
