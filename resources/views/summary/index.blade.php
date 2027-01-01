@@ -13,7 +13,7 @@
     <x-slot name="header">
         <div class="flex items-center justify-between">
             <h2 class="font-semibold text-xl text-gray-800">{{ __('Summary') }}@if ($isFamily) · Family @endif</h2>
-            <a href="{{ route($isFamily ? 'family.dashboard' : 'dashboard') }}" class="text-sm font-medium text-indigo-600">Back</a>
+            <a href="{{ route($isFamily ? 'family.dashboard' : 'dashboard') }}" class="text-sm font-medium text-brand-600">Back</a>
         </div>
     </x-slot>
 
@@ -35,7 +35,7 @@
                     @endforeach
                 </x-select-input>
             </form>
-            <a href="{{ route('summary', $keep + ['view' => 'all']) }}" @class(['inline-flex items-center rounded-md border px-3 py-2 text-sm font-medium shadow-sm', 'border-indigo-600 bg-indigo-600 text-white' => $period->kind === 'all', 'border-gray-300 bg-white text-gray-700' => $period->kind !== 'all'])>All time</a>
+            <a href="{{ route('summary', $keep + ['view' => 'all']) }}" @class(['inline-flex items-center rounded-md border px-3 py-2 text-sm font-medium shadow-sm', 'border-brand-600 bg-brand-600 text-white' => $period->kind === 'all', 'border-gray-300 bg-white text-gray-700' => $period->kind !== 'all'])>All time</a>
             <button type="button" @click="sheet = true" class="inline-flex items-center gap-1 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-sm">
                 @svg('lucide-calendar-range', 'h-4 w-4') Period
             </button>
@@ -61,7 +61,7 @@
         <x-card>
             <div class="mb-2 flex items-center justify-between">
                 <h3 class="text-lg font-medium text-gray-900">Transactions</h3>
-                <a href="{{ route($listRoute, $period->query()) }}" class="text-sm font-medium text-indigo-600">See all</a>
+                <a href="{{ route($listRoute, $period->query()) }}" class="text-sm font-medium text-brand-600">See all</a>
             </div>
             <div class="-mx-4 divide-y sm:-mx-6">
                 @forelse ($latest as $transaction)
@@ -94,8 +94,8 @@
         </x-card>
         </div>
 
-        <div x-show="sheet" x-cloak class="fixed inset-0 z-50 flex items-end justify-center bg-gray-900/50" @click.self="sheet = false">
-            <div class="max-h-[85vh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-white p-4 shadow-xl">
+        <div x-show="sheet" x-cloak x-transition.opacity.duration.200ms class="fixed inset-0 z-50 flex items-end justify-center bg-gray-900/50" @click.self="sheet = false">
+            <div x-show="sheet" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="translate-y-full" x-transition:enter-end="translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="translate-y-0" x-transition:leave-end="translate-y-full" class="max-h-[85vh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-white p-4 shadow-xl">
                 <div class="mb-3 flex items-center justify-between">
                     <h3 class="text-lg font-medium text-gray-900">Select period</h3>
                     <button type="button" @click="sheet = false" aria-label="Close">@svg('lucide-x', 'h-5 w-5 text-gray-500')</button>

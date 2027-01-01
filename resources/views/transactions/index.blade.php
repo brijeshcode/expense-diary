@@ -11,7 +11,7 @@
         <div class="flex items-center justify-between">
             <h2 class="font-semibold text-xl text-gray-800">{{ $isFamily ? $household->name : __('My Money') }}</h2>
             @if ($isFamily)
-                <a href="{{ route('household.index') }}" class="text-sm font-medium text-indigo-600">Manage group</a>
+                <a href="{{ route('household.index') }}" class="text-sm font-medium text-brand-600">Manage group</a>
             @endif
         </div>
     </x-slot>
@@ -30,11 +30,11 @@
                 @svg('lucide-download', 'h-4 w-4') Export CSV
             </a>
             <button type="button" @click="filters = ! filters" class="inline-flex items-center gap-1 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-sm">
-                @svg('lucide-filter', 'h-4 w-4') Filter @if ($filterCount || $isRange)<span class="rounded-full bg-indigo-600 px-1.5 text-xs text-white">{{ $filterCount + ($isRange ? 1 : 0) }}</span>@endif
+                @svg('lucide-filter', 'h-4 w-4') Filter @if ($filterCount || $isRange)<span class="rounded-full bg-brand-600 px-1.5 text-xs text-white">{{ $filterCount + ($isRange ? 1 : 0) }}</span>@endif
             </button>
         </div>
 
-        <x-card x-show="filters" x-cloak>
+        <x-card x-show="filters" x-cloak x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0 -translate-y-2">
             <form method="GET" action="{{ route($listRoute) }}" class="space-y-3">
                 @unless ($isRange)
                     @foreach ($period->query() as $key => $value)<input type="hidden" name="{{ $key }}" value="{{ $value }}">@endforeach
@@ -83,7 +83,7 @@
                     <div class="mt-1 grid max-h-40 grid-cols-2 gap-1 overflow-y-auto">
                         @foreach ($filterCategories as $category)
                             <label class="flex items-center gap-2 text-sm text-gray-700">
-                                <input type="checkbox" name="categories[]" value="{{ $category->id }}" class="rounded border-gray-300 text-indigo-600" @checked(in_array($category->id, $filters['categories'] ?? []))>
+                                <input type="checkbox" name="categories[]" value="{{ $category->id }}" class="rounded border-gray-300 text-brand-600" @checked(in_array($category->id, $filters['categories'] ?? []))>
                                 <span class="truncate">{{ $category->name }}</span>
                             </label>
                         @endforeach
@@ -109,7 +109,7 @@
                         <li class="py-2 text-sm text-gray-500">Add an account to start tracking.</li>
                     @endforelse
                 </ul>
-                <a href="{{ route('accounts.index') }}" class="mt-2 inline-block text-sm font-medium text-indigo-600">Manage accounts</a>
+                <a href="{{ route('accounts.index') }}" class="mt-2 inline-block text-sm font-medium text-brand-600">Manage accounts</a>
             </x-card>
         @endif
 

@@ -9,7 +9,7 @@
     <x-slot name="header">
         <div class="flex items-center justify-between">
             <h2 class="font-semibold text-xl text-gray-800">{{ $isFamily ? $household->name : __('My Money') }}</h2>
-            <div class="flex gap-4 text-sm font-medium text-indigo-600">
+            <div class="flex gap-4 text-sm font-medium text-brand-600">
                 <a href="{{ route('summary', ['scope' => $scope]) }}">Summary</a>
                 <a href="{{ route('budgets.index', ['scope' => $scope]) }}">Budgets</a>
                 <a href="{{ route('goals.index', ['scope' => $scope]) }}">Goals</a>
@@ -35,14 +35,14 @@
                         <span class="text-xs font-medium text-red-600">Over Spent</span>
                         <x-money :amount="$spent - $budget" class="!text-red-600" />
                     @else
-                        <x-money :amount="$left" />
+                        <x-money :amount="$left" count />
                         <span class="text-xs text-gray-500">left</span>
                     @endif
                 </div>
             </div>
             <div class="text-sm text-gray-600">
                 @if ($budget === null)
-                    <a href="{{ route('budgets.index', ['scope' => $scope]) }}" class="font-medium text-indigo-600">Set monthly budget</a>
+                    <a href="{{ route('budgets.index', ['scope' => $scope]) }}" class="font-medium text-brand-600">Set monthly budget</a>
                 @else
                     <p>Budget <x-money :amount="$budget" class="!font-medium" /></p>
                     <p>Spent <x-money :amount="$spent" type="expense" class="!font-medium" /></p>
@@ -56,18 +56,18 @@
         </div>
         <div class="mt-3 flex justify-center gap-2 lg:hidden">
             @foreach ([0, 1] as $i)
-                <button type="button" @click="slide = {{ $i }}" :class="slide === {{ $i }} ? 'bg-indigo-600' : 'bg-gray-300'" class="h-2 w-2 rounded-full" aria-label="Slide {{ $i + 1 }}"></button>
+                <button type="button" @click="slide = {{ $i }}" :class="slide === {{ $i }} ? 'bg-brand-600' : 'bg-gray-300'" class="h-2 w-2 rounded-full" aria-label="Slide {{ $i + 1 }}"></button>
             @endforeach
         </div>
     </x-card>
 
     <div class="order-2 grid grid-cols-3 divide-x bg-white py-3 text-center shadow-sm sm:rounded-lg lg:order-none">
         @if ($isFamily)
-            <div><p class="text-xs text-gray-500">Members' spend</p><a href="#members" class="font-semibold text-indigo-600">{{ count($members) }} {{ Str::plural('member', count($members)) }}</a></div>
+            <div><p class="text-xs text-gray-500">Members' spend</p><a href="#members" class="font-semibold text-brand-600">{{ count($members) }} {{ Str::plural('member', count($members)) }}</a></div>
         @elseif (auth()->user()->accounts_enabled)
-            <div><p class="text-xs text-gray-500">Account Balance</p><x-money :amount="$balance" /></div>
+            <div><p class="text-xs text-gray-500">Account Balance</p><x-money :amount="$balance" count /></div>
         @else
-            <div><p class="text-xs text-gray-500">Income this month</p><x-money :amount="$income" type="income" /></div>
+            <div><p class="text-xs text-gray-500">Income this month</p><x-money :amount="$income" type="income" count /></div>
         @endif
         <a href="{{ route('bills.index', ['scope' => $scope]) }}" class="block">
             <p class="text-xs text-gray-500">Bills Due @if ($billsDue['overdue'])<span class="inline-block h-2 w-2 rounded-full bg-red-500" title="Overdue"></span>@endif</p>
@@ -77,7 +77,7 @@
                 <span class="font-semibold text-gray-400">None</span>
             @endif
         </a>
-        <div><p class="text-xs text-gray-500">Spend</p><x-money :amount="$spent" type="expense" /></div>
+        <div><p class="text-xs text-gray-500">Spend</p><x-money :amount="$spent" type="expense" count /></div>
     </div>
 
     <x-card title="Spend trend" class="hidden lg:block"><x-month-bars :series="$series" :range="$barsRange" /></x-card>
@@ -85,7 +85,7 @@
     <x-card class="order-6 lg:order-none">
         <div class="mb-2 flex items-center justify-between">
             <h3 class="text-lg font-medium text-gray-900">Latest Transactions</h3>
-            <a href="{{ route($listRoute, ['month' => $m]) }}" class="text-sm font-medium text-indigo-600">See all</a>
+            <a href="{{ route($listRoute, ['month' => $m]) }}" class="text-sm font-medium text-brand-600">See all</a>
         </div>
         <div class="-mx-4 divide-y sm:-mx-6">
             @forelse ($latest as $transaction)
@@ -114,7 +114,7 @@
     <x-card class="order-4 lg:order-none">
         <div class="mb-2 flex items-center justify-between">
             <h3 class="text-lg font-medium text-gray-900">Upcoming bills</h3>
-            <a href="{{ route('bills.index', ['scope' => $scope]) }}" class="text-sm font-medium text-indigo-600">See all</a>
+            <a href="{{ route('bills.index', ['scope' => $scope]) }}" class="text-sm font-medium text-brand-600">See all</a>
         </div>
         <ul class="divide-y">
             @forelse ($upcomingBills as $bill)
@@ -136,7 +136,7 @@
         <x-card class="order-5 lg:order-none">
             <div class="mb-1 flex items-center justify-between">
                 <h3 class="text-lg font-medium text-gray-900">Goals</h3>
-                <a href="{{ route('goals.index', ['scope' => $scope]) }}" class="text-sm font-medium text-indigo-600">See all</a>
+                <a href="{{ route('goals.index', ['scope' => $scope]) }}" class="text-sm font-medium text-brand-600">See all</a>
             </div>
             <div class="divide-y">@foreach ($topGoals as $goal)<x-goal-row :goal="$goal" />@endforeach</div>
         </x-card>
@@ -145,7 +145,7 @@
     <x-card class="order-7 lg:order-none">
         <div class="mb-3 flex items-center justify-between">
             <h3 class="text-lg font-medium text-gray-900">Top Spend Areas</h3>
-            @if (count($areas) > 5)<a href="{{ route('dashboard.areas', ['scope' => $scope, 'month' => $m]) }}" class="text-sm font-medium text-indigo-600">See all</a>@endif
+            @if (count($areas) > 5)<a href="{{ route('dashboard.areas', ['scope' => $scope, 'month' => $m]) }}" class="text-sm font-medium text-brand-600">See all</a>@endif
         </div>
         @if ($areas)
             <div class="flex justify-center">

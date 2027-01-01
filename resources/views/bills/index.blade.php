@@ -6,11 +6,10 @@
     <x-slot name="header">
         <div class="flex items-center justify-between">
             <h2 class="font-semibold text-xl text-gray-800">{{ $isFamily ? __('Family bills') : __('My bills') }}</h2>
-            <a href="{{ route($isFamily ? 'family.dashboard' : 'dashboard') }}" class="text-sm font-medium text-indigo-600">Back</a>
+            <a href="{{ route($isFamily ? 'family.dashboard' : 'dashboard') }}" class="text-sm font-medium text-brand-600">Back</a>
         </div>
     </x-slot>
     <x-form-errors />
-    @if (session('status'))<p class="px-4 text-sm text-green-600 sm:px-0">{{ session('status') }}</p>@endif
 
     @foreach ($labels as $key => [$label, $tone])
         @if (isset($groups[$key]))
@@ -26,10 +25,10 @@
                                     <p class="text-xs {{ $tone }}">{{ $bill->next_due_on->format('d M Y') }} · {{ ucfirst($bill->frequency) }}@if ($bill->end_date) · ends {{ $bill->end_date->format('M Y') }}@endif</p>
                                 </div>
                                 <x-money :amount="$bill->amount" />
-                                <a href="{{ route('bills.edit', $bill) }}" class="text-sm font-medium text-indigo-600">Edit</a>
+                                <a href="{{ route('bills.edit', $bill) }}" class="text-sm font-medium text-brand-600">Edit</a>
                             </div>
                             <details class="mt-2">
-                                <summary class="cursor-pointer text-sm font-medium text-indigo-600">Mark paid</summary>
+                                <summary class="cursor-pointer text-sm font-medium text-brand-600">Mark paid</summary>
                                 <form method="POST" action="{{ route('bills.pay', $bill) }}" class="mt-2 grid grid-cols-2 gap-2">
                                     @csrf
                                     <x-text-input name="amount" inputmode="decimal" :value="\App\Support\Money::toInput($bill->amount)" aria-label="Amount" />

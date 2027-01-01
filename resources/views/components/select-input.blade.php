@@ -1,3 +1,3 @@
-<select {{ $attributes->merge(['class' => 'block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm']) }}>
+<select {{ $attributes->merge(['class' => 'block w-full min-h-[44px] border-gray-300 focus:border-brand-500 focus:ring-brand-500 rounded-lg shadow-sm']) }}>
     {{ $slot }}
 </select>

@@ -3,7 +3,7 @@
     <x-slot name="header">
         <div class="flex items-center justify-between">
             <h2 class="font-semibold text-xl text-gray-800">Top Spend Areas</h2>
-            <a href="{{ route($isFamily ? 'family.dashboard' : 'dashboard', ['month' => $month->format('Y-m')]) }}" class="text-sm font-medium text-indigo-600">Back</a>
+            <a href="{{ route($isFamily ? 'family.dashboard' : 'dashboard', ['month' => $month->format('Y-m')]) }}" class="text-sm font-medium text-brand-600">Back</a>
         </div>
     </x-slot>
     <x-month-switcher :month="$month" route="dashboard.areas" :params="['scope' => $scope]" />

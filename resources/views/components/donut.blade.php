@@ -5,7 +5,7 @@
     <svg viewBox="0 0 120 120" class="h-full w-full -rotate-90" role="img" aria-label="Spend by category">
         <circle cx="60" cy="60" r="50" fill="none" class="stroke-track" stroke="#e5e7eb" stroke-width="16" />
         @foreach ($slices as $s)
-            <circle cx="60" cy="60" r="50" fill="none" stroke="{{ $s['color'] }}" stroke-width="16" pathLength="10000"
+            <circle class="ring-draw" cx="60" cy="60" r="50" fill="none" stroke="{{ $s['color'] }}" stroke-width="16" pathLength="10000"
                 stroke-dasharray="{{ $s['bp'] }} 10000" stroke-dashoffset="-{{ $offset }}" />
             @php $offset += $s['bp']; @endphp
         @endforeach

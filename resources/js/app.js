@@ -61,3 +61,19 @@ if (timeout) {
     });
     window.addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
 }
+
+// Count-up for [data-count] money (once, ~700ms). The server-rendered text is the final value and stays if motion is reduced.
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll('[data-count]').forEach((el) => {
+        const m = el.textContent.match(/^(-?₹)([\d,]+)(\.\d+)?$/);
+        if (!m) return;
+        const end = Number(m[2].replace(/,/g, '')), frac = m[3] || '', start = performance.now();
+        const tick = (now) => {
+            const p = Math.min(1, (now - start) / 700);
+            const v = Math.round(end * (1 - Math.pow(1 - p, 3)));
+            el.textContent = m[1] + (p === 1 ? m[2] : v.toLocaleString('en-IN')) + frac;
+            if (p < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+    });
+}

@@ -3,9 +3,6 @@
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ __('Settings') }}</h2>
     </x-slot>
 
-    @if (session('status'))
-        <div class="rounded-md bg-green-50 px-4 py-2 text-sm text-green-700 sm:rounded-lg">{{ session('status') }}</div>
-    @endif
 
     <x-card :title="__('Appearance')">
         <x-input-label for="theme" :value="__('Theme')" />
@@ -21,7 +18,7 @@
             @csrf @method('PATCH')
             <label class="flex items-center gap-2 text-sm text-gray-700">
                 <input type="hidden" name="accounts_enabled" value="0">
-                <input type="checkbox" name="accounts_enabled" value="1" class="rounded border-gray-300 text-indigo-600" @checked(auth()->user()->accounts_enabled) onchange="this.form.submit()">
+                <input type="checkbox" name="accounts_enabled" value="1" class="rounded border-gray-300 text-brand-600" @checked(auth()->user()->accounts_enabled) onchange="this.form.submit()">
                 {{ __('Track accounts & balances') }}
             </label>
         </form>
@@ -90,6 +87,6 @@
 
     <div class="bg-white p-4 shadow sm:rounded-lg sm:p-6">
         <h3 class="text-lg font-medium text-gray-900">{{ __('Data') }}</h3>
-        <a href="{{ route('import.create') }}" class="mt-2 inline-block text-sm text-indigo-600 hover:underline">{{ __('Import transactions (CSV)') }}</a>
+        <a href="{{ route('import.create') }}" class="mt-2 inline-block text-sm text-brand-600 hover:underline">{{ __('Import transactions (CSV)') }}</a>
     </div>
 </x-app-layout>

@@ -3,11 +3,10 @@
     <x-slot name="header">
         <div class="flex items-center justify-between">
             <h2 class="font-semibold text-xl text-gray-800">{{ $isFamily ? $holder->name.' budgets' : __('My budgets') }}</h2>
-            <a href="{{ route($isFamily ? 'family.dashboard' : 'dashboard') }}" class="text-sm font-medium text-indigo-600">Back</a>
+            <a href="{{ route($isFamily ? 'family.dashboard' : 'dashboard') }}" class="text-sm font-medium text-brand-600">Back</a>
         </div>
     </x-slot>
     <x-form-errors />
-    @if (session('status'))<p class="px-4 text-sm text-green-600 sm:px-0">{{ session('status') }}</p>@endif
 
     <x-card title="Monthly budget">
         <form method="POST" action="{{ route('budgets.overall') }}" class="flex gap-2">

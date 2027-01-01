@@ -15,9 +15,7 @@ use App\Http\Controllers\SummaryController;
 use App\Http\Controllers\TransactionController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', fn () => auth()->check() ? redirect()->route('dashboard') : view('welcome'));
 
 Route::get('/dashboard', [DashboardController::class, 'personal'])->middleware(['auth', 'pin', 'verified'])->name('dashboard');
 
