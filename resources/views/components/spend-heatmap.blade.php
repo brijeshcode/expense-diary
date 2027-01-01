@@ -13,8 +13,17 @@
         $start = $first->startOfWeek();
         $months[] = ['label' => $m->format($m->month === 1 || $m->eq($from->startOfMonth()) ? "M 'y" : 'M'), 'first' => $first, 'last' => $last, 'start' => $start, 'weeks' => (int) ceil(($start->diffInDays($last) + 1) / 7)];
     }
+    $weekdays = ['Mon' => '#f1f5f9', 'Tue' => '#f97316', 'Wed' => '#eab308', 'Thu' => '#22c55e', 'Fri' => '#3b82f6', 'Sat' => '#a855f7', 'Sun' => '#ef4444'];
 @endphp
-<div x-data="{ info: '', href: '', rows: '', cache: {}, key: null,
+<style>
+    @foreach (array_values($weekdays) as $i => $c).wd-on [data-wd="{{ $i + 1 }}"]:not([data-lv="0"]) { background: {{ $c }}; }
+    @endforeach
+    .wd-on [data-wd][data-lv="1"] { opacity: .35; } .wd-on [data-wd][data-lv="2"] { opacity: .55; } .wd-on [data-wd][data-lv="3"] { opacity: .8; }
+    html:not(.dark) .wd-on [data-wd="1"]:not([data-lv="0"]) { background: #64748b; }
+</style>
+<div :class="wd && 'wd-on'" x-data="{ info: '', href: '', rows: '', cache: {}, key: null,
+    wd: (() => { try { return localStorage.getItem('heat-weekdays') === '1' } catch (e) { return false } })(),
+    toggleWd() { this.wd = ! this.wd; try { localStorage.setItem('heat-weekdays', this.wd ? '1' : '0') } catch (e) {} },
     async show(key, info, href) {
         this.key = key; this.info = info; this.href = href;
         if (! (key in this.cache)) {
@@ -25,7 +34,8 @@
         if (this.key === key) this.rows = this.cache[key];
     } }">
     <div class="mb-3 flex items-center justify-between gap-2">
-        <h3 class="text-lg font-medium text-gray-900">Daily spending</h3>
+        <div class="flex items-center gap-3"><h3 class="text-lg font-medium text-gray-900">Daily spending</h3>
+            <label class="flex items-center gap-1.5 text-xs text-gray-500"><input type="checkbox" class="rounded border-gray-300 text-brand-600" :checked="wd" @change="toggleWd()"> Colour by weekday</label></div>
         <div class="flex max-w-[60%] overflow-x-auto rounded-lg bg-gray-100 p-0.5 text-[11px] font-medium" style="scrollbar-width: none">
             @foreach (['12m' => 'Last 12 months'] + array_combine($years, $years) as $value => $label)
                 <a href="{{ request()->fullUrlWithQuery(['heat' => $value === '12m' ? null : $value]) }}" @class(['shrink-0 whitespace-nowrap rounded-md px-3 py-2 transition', 'bg-white text-gray-900 shadow' => (string) $value === $heat, 'text-gray-500' => (string) $value !== $heat])>{{ $label }}</a>
@@ -47,7 +57,7 @@
                                 <span class="aspect-square w-full"></span>
                             @else
                                 @php $total = $days[$key] ?? 0; @endphp
-                                <button type="button" aria-label="{{ $day->format('D, j M Y') }}" class="aspect-square w-full rounded-[2px] {{ $shades[$level($total)] }} {{ $total ? 'hover:ring-2 hover:ring-brand-500' : '' }}"
+                                <button type="button" data-wd="{{ $day->dayOfWeekIso }}" data-lv="{{ $level($total) }}" aria-label="{{ $day->format('D, j M Y') }}" class="aspect-square w-full rounded-[2px] {{ $shades[$level($total)] }} {{ $total ? 'hover:ring-2 hover:ring-brand-500' : '' }}"
                                     @if ($total) @click="show(@js($key), @js($day->format('D, j M Y').' · '.\App\Support\Money::whole($total)), @js(route($listRoute, ['from' => $key, 'to' => $key])))" @mouseenter="$el.click()" @endif></button>
                             @endif
                         @endfor
@@ -59,7 +69,8 @@
     <div class="mt-2 flex items-center justify-between text-xs text-gray-500">
         <p class="min-h-[1rem]" x-show="info" x-cloak><span class="font-medium text-gray-900" x-text="info"></span> <a :href="href" class="font-medium text-brand-600">View</a></p>
         <p x-show="!info" class="min-h-[1rem]">Tap or hover a day to see its transactions</p>
-        <div class="flex items-center gap-1">Less @foreach ($shades as $s)<span class="h-3 w-3 rounded-[2px] {{ $s }}"></span>@endforeach More</div>
+        <div x-show="wd" x-cloak class="flex flex-wrap items-center gap-2">@foreach (array_keys($weekdays) as $name)<span class="flex items-center gap-1"><span class="h-3 w-3 rounded-[2px]" data-wd="{{ $loop->iteration }}" data-lv="4"></span>{{ $name }}</span>@endforeach</div>
+        <div x-show="! wd" class="flex items-center gap-1">Less @foreach ($shades as $s)<span class="h-3 w-3 rounded-[2px] {{ $s }}"></span>@endforeach More</div>
     </div>
     <div x-show="info" x-cloak class="mt-3 overflow-hidden rounded-lg border border-gray-100 [&_.day-head]:hidden">
         <p x-show="! rows" class="px-4 py-3 text-sm text-gray-500">Loading…</p>
