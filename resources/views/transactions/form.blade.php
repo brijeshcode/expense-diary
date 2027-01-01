@@ -119,6 +119,6 @@
     </x-card>
 
     @if ($isEdit)
-        <x-action-button :action="route('transactions.destroy', $transaction)" method="DELETE" danger confirm="Delete this transaction?">Delete</x-action-button>
+        <x-confirm-delete :action="route('transactions.destroy', $transaction)" thing="This transaction">Delete</x-confirm-delete>
     @endif
 </x-app-layout>

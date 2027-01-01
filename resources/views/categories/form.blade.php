@@ -44,6 +44,6 @@
 
     @if ($isEdit)
         <x-form-errors />
-        <x-action-button :action="route('categories.destroy', $category)" method="DELETE" danger confirm="Delete this category?">Delete category</x-action-button>
+        <x-confirm-delete :action="route('categories.destroy', $category)" :thing="'Category '.$category->name" extra="Its budget is deleted too. If it has transactions, it can't be deleted.">Delete category</x-confirm-delete>
     @endif
 </x-app-layout>

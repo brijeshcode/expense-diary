@@ -71,6 +71,10 @@ main { animation: page-in var(--dur-enter) var(--ease-out) both; }
 /* Toasts */
 .toast-enter { transition: transform var(--dur-enter) var(--ease-out), opacity var(--dur-enter); }
 
+/* Confirm modal */
+.dlg-enter { transition: transform var(--dur-enter) var(--ease-out), opacity var(--dur) var(--ease-out); }
+.dlg-leave { transition: transform var(--dur) ease-in, opacity var(--dur) ease-in; }
+
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
     .btn:hover, .btn:active, .lift:hover { transform: none !important; }

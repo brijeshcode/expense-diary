@@ -62,6 +62,6 @@
         </form>
     </x-card>
     @if ($isEdit)
-        <x-action-button :action="route('bills.destroy', $bill)" method="DELETE" danger confirm="Delete this bill?">Delete bill</x-action-button>
+        <x-confirm-delete :action="route('bills.destroy', $bill)" :thing="'Bill '.$bill->name" extra="Its payment history is deleted too; transactions already recorded stay.">Delete bill</x-confirm-delete>
     @endif
 </x-app-layout>

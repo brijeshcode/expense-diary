@@ -64,18 +64,16 @@
                 </form>
             </details>
 
-            <details class="border-t pt-3" @if ($errors->has('current')) open @endif>
-                <summary class="cursor-pointer text-sm font-medium text-red-600">{{ __('Disable PIN') }}</summary>
-                <form method="POST" action="{{ route('settings.pin.disable') }}" class="mt-3 space-y-3">
-                    @csrf @method('DELETE')
-                    <div>
+            <div class="border-t pt-3">
+                <x-confirm-delete :action="route('settings.pin.disable')" thing="PIN" :title="__('Disable PIN?')" :message="__('The app will no longer ask for a PIN when you open it. You can set a new one any time.')" :confirm-label="__('Disable PIN')" :open="$errors->has('current')">
+                    {{ __('Disable PIN') }}
+                    <x-slot name="fields">
                         <x-input-label for="current" :value="__('Current PIN or account password')" />
                         <x-text-input id="current" name="current" type="password" autocomplete="off" class="mt-1 block w-full" />
                         <x-input-error :messages="$errors->get('current')" class="mt-1" />
-                    </div>
-                    <x-danger-button>{{ __('Disable PIN') }}</x-danger-button>
-                </form>
-            </details>
+                    </x-slot>
+                </x-confirm-delete>
+            </div>
         @endif
     </div>
 
