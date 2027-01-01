@@ -67,10 +67,21 @@ it('builds a 6 month series ending at the selected month, zero months included',
     spend($u, 1000, $cat, '2026-06-01');
     spend($u, 2000, $cat, '2026-03-31');
     spend($u, 9000, $cat, '2025-12-31');
+    $this->travelTo(Carbon::parse('2026-06-15'));
 
     $series = dash($u)['series'];
     expect(collect($series)->map(fn ($p) => $p['period']->from->format('Y-m'))->all())->toBe(['2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06'])
         ->and(collect($series)->pluck('total')->all())->toBe([0, 0, 2000, 0, 0, 1000]);
+});
+
+it('ends the trend at the current month when the selected month fits, else at the selected month', function () {
+    $u = User::factory()->create();
+    $this->travelTo(Carbon::parse('2026-12-15'));
+    $months = fn (string $m) => collect(dash($u, month: $m)['series'])->map(fn ($p) => $p['period']->from->format('Y-m'))->all();
+
+    expect($months('2026-08'))->toBe(['2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12'])
+        ->and(last($months('2026-03')))->toBe('2026-03')
+        ->and(last($months('2027-02')))->toBe('2027-02');
 });
 
 it('ranks categories with integer percentages and month-over-month increase', function () {
