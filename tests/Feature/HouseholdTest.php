@@ -137,3 +137,32 @@ it('lets a lone owner delete the household but not when others exist', function 
     $this->actingAs($owner)->delete("/family/{$household->id}")->assertRedirect('/family');
     expect(Household::count())->toBe(0);
 });
+
+it('lets the owner rename the group and blocks others', function () {
+    [$owner, $household] = householdWithOwner();
+    $member = addMember($household);
+
+    $this->actingAs($owner)->patch(route('household.update', $household), ['name' => 'New Name'])->assertRedirect()->assertSessionHas('status');
+    expect($household->fresh()->name)->toBe('New Name');
+
+    $this->actingAs($member)->patch(route('household.update', $household), ['name' => 'X'])->assertForbidden();
+    $this->actingAs(User::factory()->create())->patch(route('household.update', $household), ['name' => 'X'])->assertForbidden();
+    $this->actingAs($owner)->patch(route('household.update', $household), ['name' => ''])->assertSessionHasErrors('name');
+    expect($household->fresh()->name)->toBe('New Name');
+});
+
+it('saves home scope and routes home accordingly', function () {
+    [$owner] = householdWithOwner();
+    $solo = User::factory()->create();
+
+    $this->actingAs($owner)->patch('/settings/home', ['home_scope' => 'family'])->assertRedirect();
+    expect($owner->fresh()->home_scope)->toBe('family');
+    $this->actingAs($owner)->get('/')->assertRedirect(route('family.dashboard'));
+
+    $this->actingAs($solo)->patch('/settings/home', ['home_scope' => 'family'])->assertSessionHasErrors('home_scope');
+    $this->actingAs($solo)->get('/')->assertRedirect(route('dashboard'));
+
+    $owner->forceFill(['password' => bcrypt('secret-pass')])->save();
+    auth()->logout();
+    $this->post('/login', ['email' => $owner->email, 'password' => 'secret-pass'])->assertRedirect(route('family.dashboard', absolute: false));
+});

@@ -11,7 +11,7 @@
 
     <x-card>
         <form method="POST" action="{{ $isEdit ? route('transactions.update', $transaction) : route('transactions.store') }}" class="space-y-4"
-            x-data="{ type: @js(old('type', $transaction->type->value)), scope: @js(old('scope', $transaction->scope->value)), categoryId: @js((string) old('category_id', $transaction->category_id)), more: @js((bool) ($selectedCategory && ! $selectedCategory->is_quick)), q: '', description: @js(old('description', $transaction->description) ?? ''), sugg: [], loading: false, timer: null,
+            x-data="{ type: @js(old('type', $transaction->type->value)), scope: @js(old('scope', $transaction->scope->value)), categoryId: @js((string) old('category_id', $transaction->category_id)), more: @js((bool) ($selectedCategory && ! $selectedCategory->is_quick)), open: false, q: '', description: @js(old('description', $transaction->description) ?? ''), sugg: [], loading: false, timer: null,
                 search() {
                     clearTimeout(this.timer);
                     if (this.description.trim().length < 2) { this.sugg = []; this.loading = false; return; }
@@ -22,7 +22,7 @@
                         this.loading = false;
                     }, 250);
                 },
-                pick(s) { this.description = s.description; this.categoryId = String(s.category_id); this.sugg = []; } }"
+                pick(s) { this.description = s.description; this.categoryId = String(s.category_id); this.open = false; this.sugg = []; } }"
             x-init="$watch('type', () => categoryId = ''); $watch('scope', () => categoryId = '')"
             x-effect="if (type === 'transfer') scope = 'personal'">
             @csrf
@@ -65,13 +65,17 @@
             <div x-show="type !== 'transfer'">
                 <div class="mb-2 flex items-center justify-between gap-2">
                     <x-input-label value="Category" />
-                    <input type="search" x-model="q" placeholder="Search" class="w-32 rounded-md border-gray-300 px-2 py-1 text-xs">
+                    <input type="search" x-show="open || ! categoryId" x-model="q" placeholder="Search" class="w-32 rounded-md border-gray-300 px-2 py-1 text-xs">
                 </div>
-                <div class="grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-8">
+                <div x-show="open || ! categoryId" class="grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-8">
                     <x-category-picker :categories="$personalCategories" scope="personal" />
                     <x-category-picker :categories="$familyCategories" scope="family" />
                 </div>
-                <button type="button" x-show="! q" @click="more = ! more" class="mt-2 text-sm font-medium text-brand-600" x-text="more ? 'Less' : 'More'">More</button>
+                <div x-show="categoryId && ! open" x-cloak>
+                    <x-category-picker :categories="$personalCategories" scope="personal" selected />
+                    <x-category-picker :categories="$familyCategories" scope="family" selected />
+                </div>
+                <button type="button" x-show="! q && (open || ! categoryId)" @click="more = ! more" class="mt-2 text-sm font-medium text-brand-600" x-text="more ? 'Less' : 'More'">More</button>
                 <input type="hidden" name="category_id" :value="categoryId" :disabled="type === 'transfer'">
                 <x-input-error :messages="$errors->get('category_id')" class="mt-1" />
             </div>

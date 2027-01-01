@@ -104,7 +104,6 @@ class TransactionController extends Controller
 
         return view('transactions.index', $list->handle($user, $scope, $period, $filters) + [
             'scope' => $scope, 'period' => $period, 'filters' => $filters,
-            'accounts' => $scope === 'personal' ? $user->accounts()->where('archived', false)->orderBy('name')->get() : collect(),
             'household' => $scope === 'family' ? $household : null,
             'filterAccounts' => $user->accounts()->orderBy('name')->get(),
             'filterCategories' => $user->holderFor($scope)->categories()->orderBy('name')->get(),

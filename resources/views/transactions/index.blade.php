@@ -96,23 +96,6 @@
             </form>
         </x-card>
 
-        @if (! $isFamily && auth()->user()->accounts_enabled)
-            <x-card title="Accounts">
-                <ul class="divide-y">
-                    @forelse ($accounts as $account)
-                        <li class="flex items-center gap-3 py-2">
-                            <x-icon-badge :icon="$account->icon" :color="$account->color" size="sm" />
-                            <span class="flex-1 truncate text-gray-900">{{ $account->name }}</span>
-                            <x-money :amount="$account->balance()" />
-                        </li>
-                    @empty
-                        <li class="py-2 text-sm text-gray-500">Add an account to start tracking.</li>
-                    @endforelse
-                </ul>
-                <a href="{{ route('accounts.index') }}" class="mt-2 inline-block text-sm font-medium text-brand-600">Manage accounts</a>
-            </x-card>
-        @endif
-
         @forelse ($days as $date => $items)
             <div class="bg-white shadow-sm sm:rounded-lg overflow-hidden">
                 <p class="bg-gray-50 px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-gray-500">{{ \Illuminate\Support\Carbon::parse($date)->format('D, j M') }}</p>

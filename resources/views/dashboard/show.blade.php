@@ -4,6 +4,7 @@
     $listRoute = $isFamily ? 'transactions.family' : 'transactions.index';
     $m = $month->format('Y-m');
     $keep = $barsRange === '6' ? [] : ['bars' => $barsRange];
+    $swipeTo = route($isFamily ? 'dashboard' : 'family.dashboard', ['month' => $m] + $keep);
 @endphp
 <x-app-layout wide>
     <x-slot name="header">
@@ -18,12 +19,13 @@
         </div>
     </x-slot>
 
+    <div @if ($hasHousehold) x-data="{ ...swipe(() => go(@js($isFamily ? null : $swipeTo)), () => go(@js($isFamily ? $swipeTo : null))), go(u) { if (u && innerWidth < 1024) location.href = u } }" @touchstart.passive="swStart" @touchend="swEnd" @endif>
     <x-month-switcher :month="$month" :route="$dash" :params="$keep" />
 
     {{-- Mobile: one column ordered by order-N. lg+: two columns (the wrappers stop being display: contents). --}}
     <div class="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
     <div class="contents lg:flex lg:flex-col lg:gap-3">
-    <x-card x-data="{ slide: 0 }" class="order-1 lg:order-none">
+    <x-card x-data="{ slide: 0, ...swipe(() => slide = 1, () => slide = 0) }" data-no-swipe @touchstart.passive="swStart" @touchend="swEnd" class="order-1 lg:order-none">
         <div x-show="slide === 0" class="flex items-center gap-4">
             <div class="relative">
                 <x-budget-ring :bp="$ringBp" :over="$over" :has-budget="$budget !== null" />
@@ -83,10 +85,7 @@
     <x-card title="Spend trend" class="hidden lg:block"><x-month-bars :series="$series" :range="$barsRange" /></x-card>
 
     <x-card class="order-6 lg:order-none">
-        <div class="mb-2 flex items-center justify-between">
-            <h3 class="text-lg font-medium text-gray-900">Latest Transactions</h3>
-            <a href="{{ route($listRoute, ['month' => $m]) }}" class="text-sm font-medium text-brand-600">See all</a>
-        </div>
+        <h3 class="mb-2 text-lg font-medium text-gray-900">Latest Transactions</h3>
         <div class="-mx-4 divide-y sm:-mx-6">
             @forelse ($latest as $transaction)
                 <x-transaction-row :transaction="$transaction" :show-creator="$isFamily" />
@@ -94,6 +93,7 @@
                 <p class="px-4 py-4 text-center text-sm text-gray-500">No transactions this month.</p>
             @endforelse
         </div>
+        @if ($latest->isNotEmpty())<a href="{{ route($listRoute, ['month' => $m]) }}" class="mt-2 block text-center text-sm font-medium text-brand-600">See all</a>@endif
     </x-card>
     </div>
     <div class="contents lg:flex lg:flex-col lg:gap-3">
@@ -110,27 +110,6 @@
             </ul>
         </x-card>
     @endif
-
-    <x-card class="order-4 lg:order-none">
-        <div class="mb-2 flex items-center justify-between">
-            <h3 class="text-lg font-medium text-gray-900">Upcoming bills</h3>
-            <a href="{{ route('bills.index', ['scope' => $scope]) }}" class="text-sm font-medium text-brand-600">See all</a>
-        </div>
-        <ul class="divide-y">
-            @forelse ($upcomingBills as $bill)
-                <li class="flex items-center gap-3 py-2">
-                    <x-icon-badge :icon="$bill->category->icon" :color="$bill->category->color" size="sm" />
-                    <div class="min-w-0 flex-1">
-                        <p class="truncate text-gray-900">{{ $bill->name }}</p>
-                        <p class="text-xs {{ $bill->status() === 'overdue' ? 'text-red-600' : 'text-gray-500' }}">{{ $bill->next_due_on->format('d M') }}@if ($bill->status() === 'overdue') · overdue @endif</p>
-                    </div>
-                    <x-money :amount="$bill->amount" />
-                </li>
-            @empty
-                <li class="py-2 text-center text-sm text-gray-500">No bills set up.</li>
-            @endforelse
-        </ul>
-    </x-card>
 
     @if ($topGoals->isNotEmpty())
         <x-card class="order-5 lg:order-none">
@@ -177,7 +156,29 @@
             </ul>
         </x-card>
     @endif
+    @if ($upcomingBills->isNotEmpty())
+    <x-card class="order-9 lg:order-none">
+        <div class="mb-2 flex items-center justify-between">
+            <h3 class="text-lg font-medium text-gray-900">Upcoming bills</h3>
+            <a href="{{ route('bills.index', ['scope' => $scope]) }}" class="text-sm font-medium text-brand-600">See all</a>
+        </div>
+        <ul class="divide-y">
+            @foreach ($upcomingBills as $bill)
+                <li class="flex items-center gap-3 py-2">
+                    <x-icon-badge :icon="$bill->category->icon" :color="$bill->category->color" size="sm" />
+                    <div class="min-w-0 flex-1">
+                        <p class="truncate text-gray-900">{{ $bill->name }}</p>
+                        <p class="text-xs {{ $bill->status() === 'overdue' ? 'text-red-600' : 'text-gray-500' }}">{{ $bill->next_due_on->format('d M') }}@if ($bill->status() === 'overdue') · overdue @endif</p>
+                    </div>
+                    <x-money :amount="$bill->amount" />
+                </li>
+            @endforeach
+        </ul>
+    </x-card>
+    @endif
     </div>
+    </div>
+
     </div>
 
     <x-fab :href="route('transactions.create', ['scope' => $scope])" wide label="Add transaction" />
