@@ -40,8 +40,8 @@
                                     <p class="text-xs text-gray-500">{{ $a['count'] }} rows</p>
                                 </div>
                                 <x-select-input :name="'accounts['.$i.']'">
-                                    <option value="none" @selected($a['match'] === null)>No account</option>
-                                    <option value="create">Create account "{{ $a['name'] }}"</option>
+                                    <option value="none" @selected($a['default'] === 'none')>No account</option>
+                                    <option value="create" @selected($a['default'] === 'create')>Create account "{{ $a['name'] }}"</option>
                                     @foreach ($ownAccounts as $own)
                                         <option value="{{ $own->id }}" @selected($a['match'] === $own->id)>{{ $own->name }}</option>
                                     @endforeach

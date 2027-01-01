@@ -10,7 +10,7 @@ class ImportMapper
 {
     public const FIELDS = ['date', 'amount', 'debit', 'credit', 'description', 'category', 'account', 'type', 'note'];
 
-    public const DATE_FORMATS = ['d/m/Y', 'd-m-Y', 'd M Y', 'Y-m-d', 'd/m/y', 'm/d/Y'];
+    public const DATE_FORMATS = ['d/m/Y', 'd-m-Y', 'd M Y', 'Y-m-d', 'd/m/y', 'm/d/Y', 'Y/M/d'];
 
     private const ALIASES = [
         'date' => ['date', 'transaction date', 'txn date'],
@@ -23,6 +23,37 @@ class ImportMapper
         'type' => ['type', 'spend income', 'transaction type'],
         'note' => ['note', 'notes', 'remarks'],
     ];
+
+    private const MONEYVIEW = [
+        'date' => 'date', 'type' => 'type', 'subtype' => 'subtype', 'description' => 'merchant/receiver/sender', 'category' => 'category',
+        'bank' => 'bank name', 'account_id' => 'account id', 'account_type' => 'account type', 'credit' => 'credit', 'debit' => 'debit', 'note' => 'notes',
+    ];
+
+    private const ACCOUNT_TYPES = ['cash' => 'cash', 'bank' => 'bank', 'card' => 'card', 'credit-card' => 'card', 'wallet' => 'wallet'];
+
+    /** @return ?array<string, ?int> Moneyview field => column index, or null when the header is not a Moneyview export. */
+    public function moneyviewColumns(array $headers): ?array
+    {
+        $names = array_map(fn ($h) => strtolower(trim($h)), $headers);
+        $cols = [];
+        foreach (self::MONEYVIEW as $field => $name) {
+            $cols[$field] = ($i = array_search($name, $names, true)) === false ? null : $i;
+        }
+        foreach (['date', 'type', 'subtype', 'description', 'credit', 'debit'] as $required) {
+            if ($cols[$required] === null) {
+                return null;
+            }
+        }
+
+        return $cols;
+    }
+
+    /** Preset for the editable mapping form. */
+    public function moneyviewMapping(array $cols): array
+    {
+        return ['date' => $cols['date'], 'amount' => null, 'debit' => $cols['debit'], 'credit' => $cols['credit'], 'description' => $cols['description'],
+            'category' => $cols['category'], 'account' => null, 'type' => null, 'note' => $cols['note']];
+    }
 
     /** @return array<string, ?int> field => column index */
     public function autoMap(array $headers): array
@@ -113,20 +144,77 @@ class ImportMapper
      * @param  list<list<string>>  $rows
      * @return list<array{row: int, error: ?string, data: ?array}>
      */
-    public function parseRows(array $rows, array $mapping, string $dateFormat): array
+    public function parseRows(array $rows, array $mapping, string $dateFormat, ?array $moneyview = null): array
     {
         $out = [];
         foreach ($rows as $i => $row) {
-            $parsed = $this->parseRow($row, $mapping, $dateFormat);
+            $parsed = $moneyview ? $this->parseMoneyview($row, $mapping, $dateFormat, $moneyview) : $this->parseRow($row, $mapping, $dateFormat);
             $out[] = ['row' => $i + 2, 'error' => $parsed['error'] ?? null, 'data' => $parsed['data'] ?? null];
         }
 
         return $out;
     }
 
+    // The literal "null" (any case) means empty.
+    private function clean(string $v): string
+    {
+        $v = trim($v);
+
+        return strcasecmp($v, 'null') === 0 ? '' : $v;
+    }
+
+    private function parseMoneyview(array $row, array $m, string $dateFormat, array $c): array
+    {
+        $cell = fn (string $f) => ($c[$f] ?? null) !== null ? $this->clean($row[$c[$f]] ?? '') : '';
+        $mapped = fn (string $f) => ($m[$f] ?? '') !== '' ? $this->clean($row[(int) $m[$f]] ?? '') : '';
+
+        $date = $this->parseDate($mapped('date'), $dateFormat);
+        if ($date === null) {
+            return ['error' => 'Invalid date "'.$mapped('date').'"'];
+        }
+        if (str_contains(strtolower($cell('subtype')), 'transfer')) {
+            return ['error' => 'transfer'];
+        }
+
+        $debit = $this->parseAmount($cell('debit'))['paise'] ?? 0;
+        $credit = $this->parseAmount($cell('credit'))['paise'] ?? 0;
+        if ($debit > 0 && $credit > 0) {
+            $type = strtolower($cell('type'));
+            if (! str_starts_with($type, 'credit') && ! str_starts_with($type, 'debit')) {
+                return ['error' => 'Both debit and credit are filled'];
+            }
+            $isCredit = str_starts_with($type, 'credit');
+        } else {
+            $isCredit = $credit > 0;
+        }
+        $amount = $isCredit ? $credit : $debit;
+        if ($amount <= 0) {
+            return ['error' => 'zero amount'];
+        }
+
+        $bank = $cell('bank');
+        $accountId = $cell('account_id');
+        if (strcasecmp($bank, 'Cash Spend') === 0 || strcasecmp($accountId, 'cash') === 0) {
+            [$account, $accountType] = ['Cash', 'cash'];
+        } else {
+            $account = trim($bank.' '.$accountId);
+            $accountType = self::ACCOUNT_TYPES[strtolower($cell('account_type'))] ?? 'bank';
+        }
+
+        $description = mb_substr($mapped('description'), 0, 120);
+        $note = mb_substr($mapped('note'), 0, 255);
+
+        return ['data' => [
+            'date' => $date, 'type' => $isCredit ? 'income' : 'expense', 'amount' => $amount,
+            'description' => $description !== '' ? $description : null,
+            'category' => $mapped('category'), 'account' => $account, 'account_type' => $accountType,
+            'note' => $note !== '' ? $note : null,
+        ]];
+    }
+
     private function parseRow(array $row, array $m, string $dateFormat): array
     {
-        $cell = fn (string $f) => ($m[$f] ?? '') !== '' ? trim($row[(int) $m[$f]] ?? '') : '';
+        $cell = fn (string $f) => ($m[$f] ?? '') !== '' ? $this->clean($row[(int) $m[$f]] ?? '') : '';
 
         $date = $this->parseDate($cell('date'), $dateFormat);
         if ($date === null) {

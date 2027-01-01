@@ -6,6 +6,9 @@
 
     <div class="py-6 max-w-3xl mx-auto sm:px-6 lg:px-8 space-y-4">
         <x-form-errors />
+        @if ($moneyview)
+            <p class="rounded-md bg-green-50 px-3 py-2 text-sm text-green-800">Detected: Moneyview export. Columns are matched for you; review and continue.</p>
+        @endif
 
         <x-card title="Preview">
             <div class="overflow-x-auto">

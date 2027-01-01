@@ -8,9 +8,9 @@
             <form method="POST" action="{{ route('import.upload') }}" enctype="multipart/form-data" class="space-y-4">
                 @csrf
                 <div>
-                    <x-input-label for="file" value="CSV file (max 5 MB)" />
-                    <input id="file" name="file" type="file" accept=".csv,.txt,text/csv" required class="mt-1 block w-full text-sm text-gray-700" />
-                    <p class="mt-1 text-xs text-gray-500">Export from your previous money app. Commas or semicolons both work. Re-importing the same file skips rows already imported.</p>
+                    <x-input-label for="file" value="CSV or tab-separated file (max 10 MB)" />
+                    <input id="file" name="file" type="file" accept=".csv,.tsv,.txt,text/csv" required class="mt-1 block w-full text-sm text-gray-700" />
+                    <p class="mt-1 text-xs text-gray-500">Export from your previous money app. Commas, semicolons or tabs all work. Moneyview exports are recognised automatically. Re-importing the same file skips rows already imported.</p>
                 </div>
                 @if ($household)
                     <div>
