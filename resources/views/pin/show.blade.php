@@ -25,11 +25,11 @@
 
             <div class="grid w-full grid-cols-3 gap-4">
                 @foreach ([1, 2, 3, 4, 5, 6, 7, 8, 9] as $n)
-                    <button type="button" @click="add('{{ $n }}')" class="h-20 rounded-full bg-white/10 text-3xl font-medium active:bg-white/25">{{ $n }}</button>
+                    <button type="button" @click="add('{{ $n }}')" class="mx-auto h-20 w-20 rounded-full bg-white/10 text-3xl font-medium active:bg-white/25">{{ $n }}</button>
                 @endforeach
                 <span></span>
-                <button type="button" @click="add('0')" class="h-20 rounded-full bg-white/10 text-3xl font-medium active:bg-white/25">0</button>
-                <button type="button" @click="back()" aria-label="{{ __('Backspace') }}" class="flex h-20 items-center justify-center rounded-full active:bg-white/25">
+                <button type="button" @click="add('0')" class="mx-auto h-20 w-20 rounded-full bg-white/10 text-3xl font-medium active:bg-white/25">0</button>
+                <button type="button" @click="back()" aria-label="{{ __('Backspace') }}" class="mx-auto flex h-20 w-20 items-center justify-center rounded-full active:bg-white/25">
                     @svg('lucide-delete', 'h-8 w-8')
                 </button>
             </div>
