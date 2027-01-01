@@ -57,7 +57,7 @@ class DashboardController extends Controller
         $bars = PeriodSpend::range($request->query('bars'));
 
         return view('dashboard.show', $dashboard->handle($request->user(), $scope, $month, $bars) + [
-            'scope' => $scope, 'month' => $month, 'barsRange' => $bars, 'household' => $scope === 'family' ? $household : null,
+            'scope' => $scope, 'month' => $month, 'barsRange' => $bars, 'household' => $scope === 'family' ? $household : null, 'hasHousehold' => (bool) $household,
         ]);
     }
 

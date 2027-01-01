@@ -25,6 +25,19 @@
         <p class="mt-2 text-xs text-gray-500">{{ __('Turning this off only hides accounts. Nothing is deleted.') }}</p>
     </x-card>
 
+    <x-card :title="__('Home page')">
+        <form method="POST" action="{{ route('settings.home') }}">
+            @csrf @method('PATCH')
+            <x-select-input name="home_scope" onchange="this.form.submit()">
+                <option value="personal" @selected(auth()->user()->home_scope === 'personal')>{{ __('Personal dashboard') }}</option>
+                @if (auth()->user()->household())
+                    <option value="family" @selected(auth()->user()->home_scope === 'family')>{{ __('Family dashboard') }}</option>
+                @endif
+            </x-select-input>
+        </form>
+        <p class="mt-2 text-xs text-gray-500">{{ __('Where you land after login and from the logo.') }}</p>
+    </x-card>
+
     <div class="space-y-4 bg-white p-4 shadow sm:rounded-lg sm:p-6">
         <h3 class="text-lg font-medium text-gray-900">{{ __('PIN lock') }}</h3>
         <p class="text-sm text-gray-600">{{ __('Ask for a 4-digit PIN when you reopen the app after a while.') }}</p>

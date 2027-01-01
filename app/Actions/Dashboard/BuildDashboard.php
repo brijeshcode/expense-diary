@@ -45,7 +45,7 @@ class BuildDashboard
             'series' => $this->series->handle($user, $scope, Period::month($month), $bars),
             'latest' => Transaction::query()->inScope($user, $scope)->inMonth($month)
                 ->with(['category', 'account', 'toAccount', 'creator'])
-                ->orderByDesc('date')->orderByDesc('id')->limit(3)->get(),
+                ->orderByDesc('date')->orderByDesc('id')->limit(5)->get(),
             'areas' => $this->areas->handle($user, $scope, Period::month($month), $spent),
             'alerts' => $holder ? $this->alerts($holder, $expenses(), $month) : [],
             'billsDue' => $this->bills->thisMonth($user, $scope),

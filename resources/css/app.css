@@ -53,7 +53,7 @@
 @keyframes shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-10px); } 40%, 80% { transform: translateX(10px); } }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-main { animation: page-in var(--dur-enter) var(--ease-out) both; }
+main { animation: page-in var(--dur-enter) var(--ease-out) backwards; }
 .ring-draw { animation: ring-in var(--dur-draw) var(--ease-out) both; }
 .bar-grow { transform-origin: bottom; animation: bar-in 700ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 35ms); }
 .pop { animation: pop-in var(--dur) var(--ease-pop) both; }

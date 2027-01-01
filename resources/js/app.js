@@ -42,6 +42,24 @@ window.setTheme = (theme, el) => {
     ));
 };
 
+// Horizontal swipe for x-data: {...swipe(onLeft, onRight)} + @touchstart="swStart" @touchend="swEnd". Ignores vertical moves, [data-no-swipe] and horizontally scrollable starts.
+window.swipe = (onLeft, onRight) => ({
+    sw: null,
+    swStart(e) {
+        for (let el = e.target; el && el !== document.body; el = el.parentElement) {
+            if (el.hasAttribute('data-no-swipe') || (el.scrollWidth > el.clientWidth && /auto|scroll/.test(getComputedStyle(el).overflowX))) { this.sw = null; return; }
+        }
+        this.sw = [e.changedTouches[0].clientX, e.changedTouches[0].clientY];
+    },
+    swEnd(e) {
+        if (!this.sw) return;
+        const dx = e.changedTouches[0].clientX - this.sw[0], dy = e.changedTouches[0].clientY - this.sw[1];
+        this.sw = null;
+        if (Math.abs(dx) < 40 || Math.abs(dy) > Math.abs(dx) * 0.6) return;
+        (dx < 0 ? onLeft : onRight)?.();
+    },
+});
+
 Alpine.start();
 
 if ('serviceWorker' in navigator && window.isSecureContext) {

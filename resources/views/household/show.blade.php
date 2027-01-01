@@ -8,6 +8,16 @@
             <p class="text-sm text-gray-500 mb-3">Share this code so others can join.</p>
             <x-confirm-delete :action="route('household.regenerate-code', $household)" method="POST" trigger="secondary" thing="invite code" title="Regenerate invite code?" message="The old code will stop working. Anyone you shared it with will need the new one." confirm-label="Regenerate code">Regenerate code</x-confirm-delete>
         </x-card>
+        <x-card title="Rename group">
+            <form method="POST" action="{{ route('household.update', $household) }}" class="flex items-start gap-2">
+                @csrf @method('PATCH')
+                <div class="flex-1">
+                    <x-text-input name="name" :value="old('name', $household->name)" maxlength="100" required class="block w-full" />
+                    <x-input-error :messages="$errors->get('name')" class="mt-1" />
+                </div>
+                <x-primary-button>Save</x-primary-button>
+            </form>
+        </x-card>
     @endif
 
     <x-card title="Members">

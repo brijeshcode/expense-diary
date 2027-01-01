@@ -19,7 +19,7 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    protected $attributes = ['accounts_enabled' => true];
+    protected $attributes = ['accounts_enabled' => true, 'home_scope' => 'personal'];
 
     public function households(): BelongsToMany
     {
@@ -46,6 +46,11 @@ class User extends Authenticatable
     public function holderFor(string $scope): User|Household|null
     {
         return $scope === 'family' ? $this->household() : $this;
+    }
+
+    public function homeRoute(): string
+    {
+        return $this->home_scope === 'family' && $this->household() ? 'family.dashboard' : 'dashboard';
     }
 
     public function isMemberOf(Household $household): bool
