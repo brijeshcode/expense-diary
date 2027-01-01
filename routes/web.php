@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', function (Request $request) {
     if (auth()->check()) {
-        return redirect()->route('dashboard');
+        return redirect()->route(auth()->user()->homeRoute());
     }
 
     $bot = preg_match('/bot|crawl|spider|slurp|preview|headless/i', (string) $request->userAgent());
@@ -59,6 +59,7 @@ Route::middleware(['auth', 'pin'])->prefix('settings')->name('settings.')->contr
     Route::patch('/pin/timeout', 'timeout')->name('pin.timeout');
     Route::delete('/pin', 'disable')->name('pin.disable');
     Route::patch('/accounts', 'accounts')->name('accounts');
+    Route::patch('/home', 'home')->name('home');
     Route::get('/export', 'export')->middleware('throttle:5,1')->name('export');
 });
 
@@ -100,6 +101,7 @@ Route::middleware(['auth', 'pin'])->prefix('family')->name('household.')->contro
     Route::post('/', 'store')->name('store');
     Route::post('/join', 'join')->name('join');
     Route::get('/{household}', 'show')->name('show');
+    Route::patch('/{household}', 'update')->name('update');
     Route::post('/{household}/regenerate-code', 'regenerateCode')->name('regenerate-code');
     Route::delete('/{household}/members/{user}', 'removeMember')->name('members.remove');
     Route::post('/{household}/leave', 'leave')->name('leave');

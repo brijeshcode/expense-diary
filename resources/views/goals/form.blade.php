@@ -38,6 +38,6 @@
         </form>
     </x-card>
     @if ($isEdit)
-        <x-action-button :action="route('goals.destroy', $goal)" method="DELETE" danger confirm="Delete this goal and its contributions?">Delete goal</x-action-button>
+        <x-confirm-delete :action="route('goals.destroy', $goal)" :thing="'Goal '.$goal->name" extra="All its contributions are deleted too.">Delete goal</x-confirm-delete>
     @endif
 </x-app-layout>

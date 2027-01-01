@@ -66,6 +66,14 @@ class SettingsController extends Controller
         return back()->with('status', __('Account tracking saved.'));
     }
 
+    public function home(Request $request): RedirectResponse
+    {
+        $data = $request->validate(['home_scope' => ['required', Rule::in($request->user()->household() ? ['personal', 'family'] : ['personal'])]]);
+        $request->user()->forceFill($data)->save();
+
+        return back()->with('status', __('Home page saved.'));
+    }
+
     public function disable(Request $request): RedirectResponse
     {
         $user = $request->user();

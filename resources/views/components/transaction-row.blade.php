@@ -19,5 +19,5 @@
         <p class="truncate font-medium text-gray-900">{{ $title }}@if ($t->note) <span class="font-normal text-gray-500">· {{ $t->note }}</span>@endif</p>
         <p class="truncate text-xs text-gray-500">{{ $subtitle }}</p>
     </div>
-    <x-money :amount="$t->amount" :type="$isTransfer ? null : $t->type->value" />
+    <div class="shrink-0 text-right"><x-money :amount="$t->amount" :type="$isTransfer ? null : $t->type->value" /><p class="text-xs text-gray-500">{{ $t->date->format('j M') }}</p></div>
 @if ($canEdit)</a>@else</div>@endif

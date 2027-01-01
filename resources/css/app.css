@@ -53,7 +53,7 @@
 @keyframes shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-10px); } 40%, 80% { transform: translateX(10px); } }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-main { animation: page-in var(--dur-enter) var(--ease-out) both; }
+main { animation: page-in var(--dur-enter) var(--ease-out) backwards; }
 .ring-draw { animation: ring-in var(--dur-draw) var(--ease-out) both; }
 .bar-grow { transform-origin: bottom; animation: bar-in 700ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 35ms); }
 .pop { animation: pop-in var(--dur) var(--ease-pop) both; }
@@ -70,6 +70,10 @@ main { animation: page-in var(--dur-enter) var(--ease-out) both; }
 
 /* Toasts */
 .toast-enter { transition: transform var(--dur-enter) var(--ease-out), opacity var(--dur-enter); }
+
+/* Confirm modal */
+.dlg-enter { transition: transform var(--dur-enter) var(--ease-out), opacity var(--dur) var(--ease-out); }
+.dlg-leave { transition: transform var(--dur) ease-in, opacity var(--dur) ease-in; }
 
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }

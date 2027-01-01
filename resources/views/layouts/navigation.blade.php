@@ -85,46 +85,34 @@
 
     <!-- Responsive Navigation Menu -->
     <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
-        <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard', 'transactions.index', 'dashboard.areas', 'budgets.*')">
-                {{ __('My Money') }}
-            </x-responsive-nav-link>
-            <x-responsive-nav-link :href="route('family.dashboard')" :active="request()->routeIs('household.*', 'transactions.family', 'family.dashboard') || (request()->routeIs('summary') && request('scope') === 'family')">
-                {{ __('Family') }}
-            </x-responsive-nav-link>
-            <x-responsive-nav-link :href="route('summary')" :active="request()->routeIs('summary') && request('scope') !== 'family'">{{ __('Summary') }}</x-responsive-nav-link>
-            <x-responsive-nav-link :href="route('categories.index')" :active="request()->routeIs('categories.*')">{{ __('Categories') }}</x-responsive-nav-link>
+        <div class="space-y-1 py-2">
+            <x-responsive-nav-link class="!text-lg !font-semibold gap-3" :href="route('dashboard')" :active="request()->routeIs('dashboard', 'transactions.index', 'dashboard.areas', 'budgets.*')">@svg('lucide-wallet', 'h-5 w-5') {{ __('My Money') }}</x-responsive-nav-link>
+            <x-responsive-nav-link class="!text-lg !font-semibold gap-3" :href="route('family.dashboard')" :active="request()->routeIs('household.*', 'transactions.family', 'family.dashboard') || (request()->routeIs('summary') && request('scope') === 'family')">@svg('lucide-users', 'h-5 w-5') {{ __('Family') }}</x-responsive-nav-link>
+            <x-responsive-nav-link class="!text-lg !font-semibold gap-3" :href="route('summary')" :active="request()->routeIs('summary') && request('scope') !== 'family'">@svg('lucide-chart-pie', 'h-5 w-5') {{ __('Summary') }}</x-responsive-nav-link>
+            <x-responsive-nav-link class="!text-lg !font-semibold gap-3" :href="route('categories.index')" :active="request()->routeIs('categories.*')">@svg('lucide-tags', 'h-5 w-5') {{ __('Categories') }}</x-responsive-nav-link>
         </div>
 
-        <!-- Responsive Settings Options -->
-        <div class="pt-4 pb-1 border-t border-gray-200">
+        <div class="border-t-2 border-gray-200 bg-gray-50 pb-2">
+            <x-nav-label class="pt-3">{{ __('Money') }}</x-nav-label>
+            @if (Auth::user()->accounts_enabled)<x-responsive-nav-link class="!text-sm gap-3" :href="route('accounts.index')" :active="request()->routeIs('accounts.*')">@svg('lucide-landmark', 'h-4 w-4') {{ __('Accounts') }}</x-responsive-nav-link>@endif
+            <x-responsive-nav-link class="!text-sm gap-3" :href="route('bills.index')" :active="request()->routeIs('bills.*')">@svg('lucide-receipt', 'h-4 w-4') {{ __('Bills') }}</x-responsive-nav-link>
+            <x-responsive-nav-link class="!text-sm gap-3" :href="route('goals.index')" :active="request()->routeIs('goals.*')">@svg('lucide-target', 'h-4 w-4') {{ __('Goals') }}</x-responsive-nav-link>
+            <x-responsive-nav-link class="!text-sm gap-3" :href="route('budgets.index')" :active="request()->routeIs('budgets.*')">@svg('lucide-piggy-bank', 'h-4 w-4') {{ __('Budgets') }}</x-responsive-nav-link>
+            <x-nav-label class="mt-2 border-t border-gray-200 pt-3">{{ __('App') }}</x-nav-label>
+            <x-responsive-nav-link class="!text-sm gap-3" :href="route('import.create')" :active="request()->routeIs('import.*')">@svg('lucide-upload', 'h-4 w-4') {{ __('Import') }}</x-responsive-nav-link>
+            <x-responsive-nav-link class="!text-sm gap-3" :href="route('settings.show')" :active="request()->routeIs('settings.*')">@svg('lucide-settings', 'h-4 w-4') {{ __('Settings') }}</x-responsive-nav-link>
+            <x-responsive-nav-link class="!text-sm gap-3" :href="route('profile.edit')" :active="request()->routeIs('profile.*')">@svg('lucide-user', 'h-4 w-4') {{ __('Profile') }}</x-responsive-nav-link>
+        </div>
+
+        <div class="border-t-2 border-gray-200 pb-2 pt-3">
             <div class="px-4">
                 <div class="font-medium text-base text-gray-800">{{ Auth::user()->name }}</div>
                 <div class="font-medium text-sm text-gray-500">{{ Auth::user()->email }}</div>
             </div>
-
-            <div class="mt-3 space-y-1">
-                <x-nav-label>{{ __('Money') }}</x-nav-label>
-                @if (Auth::user()->accounts_enabled)<x-responsive-nav-link :href="route('accounts.index')" :active="request()->routeIs('accounts.*')">{{ __('Accounts') }}</x-responsive-nav-link>@endif
-                <x-responsive-nav-link :href="route('bills.index')" :active="request()->routeIs('bills.*')">{{ __('Bills') }}</x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('goals.index')" :active="request()->routeIs('goals.*')">{{ __('Goals') }}</x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('budgets.index')" :active="request()->routeIs('budgets.*')">{{ __('Budgets') }}</x-responsive-nav-link>
-                <x-nav-label>{{ __('App') }}</x-nav-label>
-                <x-responsive-nav-link :href="route('import.create')" :active="request()->routeIs('import.*')">{{ __('Import') }}</x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('settings.show')" :active="request()->routeIs('settings.*')">{{ __('Settings') }}</x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('profile.edit')" :active="request()->routeIs('profile.*')">{{ __('Profile') }}</x-responsive-nav-link>
-
-                <!-- Authentication -->
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-
-                    <x-responsive-nav-link :href="route('logout')"
-                            onclick="event.preventDefault();
-                                        this.closest('form').submit();">
-                        {{ __('Log Out') }}
-                    </x-responsive-nav-link>
-                </form>
-            </div>
+            <form method="POST" action="{{ route('logout') }}" class="mt-2">
+                @csrf
+                <x-responsive-nav-link class="!text-sm gap-3" :href="route('logout')" onclick="event.preventDefault(); this.closest('form').submit();">@svg('lucide-log-out', 'h-4 w-4') {{ __('Log Out') }}</x-responsive-nav-link>
+            </form>
         </div>
     </div>
 </nav>

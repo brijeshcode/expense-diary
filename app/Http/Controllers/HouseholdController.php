@@ -37,6 +37,14 @@ class HouseholdController extends Controller
         return redirect()->route('household.index');
     }
 
+    public function update(Request $request, Household $household): RedirectResponse
+    {
+        $this->authorize('manage', $household);
+        $household->update($request->validate(['name' => ['required', 'string', 'max:100']]));
+
+        return back()->with('status', __('Family group renamed.'));
+    }
+
     public function join(Request $request, JoinHousehold $action): RedirectResponse
     {
         $data = $request->validate(['invite_code' => ['required', 'string', 'max:20']]);

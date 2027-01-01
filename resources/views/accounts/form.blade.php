@@ -46,6 +46,6 @@
 
     @if ($isEdit)
         <x-form-errors />
-        <x-action-button :action="route('accounts.destroy', $account)" method="DELETE" danger confirm="Delete this account?">Delete account</x-action-button>
+        <x-confirm-delete :action="route('accounts.destroy', $account)" :thing="'Account '.$account->name" extra="If it has transactions, you'll be asked to archive it instead.">Delete account</x-confirm-delete>
     @endif
 </x-app-layout>
