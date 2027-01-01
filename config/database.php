@@ -127,6 +127,9 @@ return [
     |
     */
 
+    // Path to mysqldump for backup:run.
+    'mysqldump' => env('MYSQLDUMP_PATH', 'mysqldump'),
+
     'migrations' => [
         'table' => 'migrations',
         'update_date_on_publish' => true,

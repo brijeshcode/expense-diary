@@ -13,7 +13,7 @@
 
             <div>
                 <x-input-label for="name" value="Name" />
-                <x-text-input id="name" name="name" class="mt-1 block w-full" :value="old('name', $account->name)" required />
+                <x-text-input id="name" name="name" maxlength="100" class="mt-1 block w-full" :value="old('name', $account->name)" required />
                 <x-input-error :messages="$errors->get('name')" class="mt-1" />
             </div>
             <div>

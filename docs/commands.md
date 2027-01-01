@@ -37,3 +37,20 @@ Install prompt, service worker and PIN lock's background check need HTTPS in pro
 ## Report cache
 - Monthly aggregates older than 3 years are cached in the default cache store (file) under `agg:{user|household}:{id}:v{n}:{Y-m}`. Edits, deletes and imports of old rows bump `agg-ver:...` automatically.
 - `php artisan cache:clear` resets them (they rebuild on the next report view).
+
+## Backups and stats
+```
+php artisan backup:run      # gzipped dump in storage/app/private/backups, keeps last 14 (scheduled daily 02:00; --keep=N, --connection=name)
+php artisan stats           # users, households, transactions (30d), imports; no tracking, read from the DB
+```
+The host needs one cron entry for the scheduler: `* * * * * php /path/artisan schedule:run`. MySQL backups need `mysqldump` on the server (set `MYSQLDUMP_PATH` otherwise). Copy backups off the server periodically.
+
+## Deploy checklist
+```
+APP_ENV=production APP_DEBUG=false (never true in production)
+composer install --no-dev --optimize-autoloader
+npm ci && npm run build          # hashed assets in public/build
+php artisan migrate --force
+php artisan optimize             # config, route, view, event cache (re-run after every deploy)
+```
+`public/.htaccess` sets 1-year immutable cache on `/build/*`; on nginx add the same `Cache-Control` for `/build/`. Security headers (CSP, X-Frame-Options, HSTS in production) come from `App\Http\Middleware\SecurityHeaders`.

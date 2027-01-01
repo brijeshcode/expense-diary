@@ -24,14 +24,14 @@ class ExportTransactions
         foreach ($query->lazy(500) as $t) {
             /** @var Transaction $t */
             yield [
-                $t->date->toDateString(), $t->type->value, $t->scope->value, $this->safe($t->description),
-                $t->category?->name, $t->account?->name, Money::toInput($t->amount), $this->safe($t->note), $t->creator?->name,
+                $t->date->toDateString(), $t->type->value, $t->scope->value, self::safe($t->description),
+                self::safe($t->category?->name), $t->creator?->accounts_enabled ? self::safe($t->account?->name) : '', Money::toInput($t->amount), self::safe($t->note), self::safe($t->creator?->name),
             ];
         }
     }
 
     // Spreadsheet apps run cells starting with = + - @ as formulas; a leading quote keeps them as text.
-    private function safe(?string $value): ?string
+    public static function safe(?string $value): ?string
     {
         return $value !== null && preg_match('/^[=+\-@\t\r]/', $value) ? "'".$value : $value;
     }

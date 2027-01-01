@@ -11,7 +11,7 @@
         <div class="mb-2 flex justify-end">
             <div class="flex rounded-lg bg-gray-100 p-0.5 text-[11px] font-medium">
                 @foreach (['6' => '6M', '12' => '12M', '24' => '24M', 'all' => 'All'] as $value => $label)
-                    <a href="{{ request()->fullUrlWithQuery(['bars' => $value]) }}" @class(['rounded-md px-2 py-1 transition', 'bg-white text-gray-900 shadow' => $range === $value, 'text-gray-500' => $range !== $value])>{{ $label }}</a>
+                    <a href="{{ request()->fullUrlWithQuery(['bars' => $value]) }}" @class(['rounded-md px-3 py-2 transition', 'bg-white text-gray-900 shadow' => $range === $value, 'text-gray-500' => $range !== $value])>{{ $label }}</a>
                 @endforeach
             </div>
         </div>

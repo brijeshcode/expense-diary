@@ -22,3 +22,8 @@
         window.applyTheme();
     })();
 </script>
+@auth
+<meta name="robots" content="noindex, nofollow">
+@endauth
+@stack('meta')
+<link rel="icon" type="image/png" href="/icons/icon-192.png">

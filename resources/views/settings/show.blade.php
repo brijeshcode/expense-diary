@@ -88,5 +88,6 @@
     <div class="bg-white p-4 shadow sm:rounded-lg sm:p-6">
         <h3 class="text-lg font-medium text-gray-900">{{ __('Data') }}</h3>
         <a href="{{ route('import.create') }}" class="mt-2 inline-block text-sm text-brand-600 hover:underline">{{ __('Import transactions (CSV)') }}</a>
+        <a href="{{ route('settings.export') }}" class="mt-2 block text-sm text-brand-600 hover:underline">{{ __('Download my data (ZIP of CSVs)') }}</a>
     </div>
 </x-app-layout>

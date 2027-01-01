@@ -102,7 +102,7 @@
                 </div>
                 <div class="divide-y">
                     <div class="py-2">
-                        <button type="button" @click="tab = tab === 'range' ? null : 'range'" class="w-full py-1 text-left font-medium text-gray-900">Date Range</button>
+                        <button type="button" @click="tab = tab === 'range' ? null : 'range'" class="w-full py-2.5 text-left font-medium text-gray-900">Date Range</button>
                         <form x-show="tab === 'range'" x-cloak method="GET" action="{{ route('summary') }}" class="mt-2 grid grid-cols-2 gap-2">
                             <input type="hidden" name="scope" value="{{ $scope }}">
                             <x-text-input type="date" name="from" required :value="$period->from->toDateString()" />
@@ -111,7 +111,7 @@
                         </form>
                     </div>
                     <div class="py-2">
-                        <button type="button" @click="tab = tab === 'year' ? null : 'year'" class="w-full py-1 text-left font-medium text-gray-900">Calendar Year</button>
+                        <button type="button" @click="tab = tab === 'year' ? null : 'year'" class="w-full py-2.5 text-left font-medium text-gray-900">Calendar Year</button>
                         <form x-show="tab === 'year'" x-cloak method="GET" action="{{ route('summary') }}" class="mt-2 flex gap-2">
                             <input type="hidden" name="scope" value="{{ $scope }}"><input type="hidden" name="view" value="yearly">
                             <x-select-input name="period">@foreach (array_reverse($years) as $y)<option value="{{ $y }}" @selected($period->kind === 'year' && $period->from->year === $y)>{{ $y }}</option>@endforeach</x-select-input>
@@ -119,14 +119,14 @@
                         </form>
                     </div>
                     <div class="py-2">
-                        <button type="button" @click="tab = tab === 'fy' ? null : 'fy'" class="w-full py-1 text-left font-medium text-gray-900">Financial Year</button>
+                        <button type="button" @click="tab = tab === 'fy' ? null : 'fy'" class="w-full py-2.5 text-left font-medium text-gray-900">Financial Year</button>
                         <form x-show="tab === 'fy'" x-cloak method="GET" action="{{ route('summary') }}" class="mt-2 flex gap-2">
                             <input type="hidden" name="scope" value="{{ $scope }}"><input type="hidden" name="view" value="fy">
                             <x-select-input name="period">@foreach (array_reverse($fyYears) as $y)<option value="{{ $y }}" @selected($period->kind === 'fy' && $period->from->year === $y)>Apr {{ substr($y, 2) }} - Mar {{ substr($y + 1, 2) }}</option>@endforeach</x-select-input>
                             <x-primary-button>Go</x-primary-button>
                         </form>
                     </div>
-                    <div class="py-2"><a href="{{ route('summary', $keep + ['view' => 'all']) }}" class="block py-1 font-medium text-gray-900">All Transactions</a></div>
+                    <div class="py-2"><a href="{{ route('summary', $keep + ['view' => 'all']) }}" class="block py-2.5 font-medium text-gray-900">All Transactions</a></div>
                 </div>
             </div>
         </div>

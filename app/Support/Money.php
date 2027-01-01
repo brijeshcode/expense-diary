@@ -62,6 +62,10 @@ final class Money
     /** 12345 -> "123.45", for pre-filling form inputs. */
     public static function toInput(int $paise): string
     {
+        if ($paise < 0) {
+            return '-'.self::toInput(-$paise);
+        }
+
         return intdiv($paise, 100).'.'.str_pad((string) ($paise % 100), 2, '0', STR_PAD_LEFT);
     }
 }

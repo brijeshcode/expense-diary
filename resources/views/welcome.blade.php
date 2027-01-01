@@ -4,15 +4,12 @@
         @include('layouts.head')
 
         <title>{{ config('app.name') }}: family and personal money, kept apart</title>
-        <meta name="description" content="A free expense tracker and budget app for families in India. Keep your own spending apart from the household budget. Bills, EMIs, goals, reports and a PIN lock.">
+        @include('layouts.seo', [
+            'title' => config('app.name').': family and personal money, kept apart',
+            'description' => 'A free expense tracker and budget app for families in India. Keep your own spending apart from the household budget. Bills, EMIs, goals, reports and a PIN lock.',
+        ])
         <meta name="page-type" content="software">
         <meta name="site-kind" content="software">
-        <meta property="og:title" content="{{ config('app.name') }}: family and personal money, kept apart">
-        <meta property="og:description" content="A free expense tracker and budget app for families in India, with a separate personal list and a shared family budget.">
-        <meta property="og:type" content="website">
-        <meta property="og:url" content="{{ url('/') }}">
-        <meta name="twitter:card" content="summary">
-
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet" />
         @vite(['resources/css/app.css', 'resources/js/app.js'])

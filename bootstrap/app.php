@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureAccountsEnabled;
 use App\Http\Middleware\EnsurePinUnlocked;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -14,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->appendToGroup('web', SecurityHeaders::class);
         $middleware->alias(['pin' => EnsurePinUnlocked::class, 'accounts' => EnsureAccountsEnabled::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
