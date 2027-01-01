@@ -42,7 +42,7 @@ class BuildDashboard
             'balance' => $scope === 'personal' && $user->accounts_enabled
                 ? $user->accounts()->where('archived', false)->get()->sum(fn ($a) => $a->balance())
                 : null,
-            'series' => $this->series->handle($user, $scope, Period::month($month), $bars),
+            'series' => $this->series->handle($user, $scope, $this->trendEnd($month, $bars), $bars),
             'latest' => Transaction::query()->inScope($user, $scope)->inMonth($month)
                 ->with(['category', 'account', 'toAccount', 'creator'])
                 ->orderByDesc('date')->orderByDesc('id')->limit(5)->get(),
@@ -53,6 +53,16 @@ class BuildDashboard
             'topGoals' => $holder ? $this->goals->handle($user, $scope, false, 3) : collect(),
             'members' => $scope === 'family' && $holder ? $this->members($holder, $expenses(), $month, $spent) : [],
         ];
+    }
+
+    /** The trend ends at the current month so later months stay visible; at $month when that falls outside the range (or is in the future). */
+    private function trendEnd(CarbonInterface $month, string $bars): Period
+    {
+        $selected = Period::month($month);
+        $now = Period::month(now());
+        $fits = $selected->from <= $now->from && ($bars === 'all' || $now->countSince($selected->from) <= (int) $bars);
+
+        return $fits ? $now : $selected;
     }
 
     /** Whole days left in the month, today included: past month 0, current month counts down, future month is the full month. */

@@ -4,7 +4,7 @@
     $listRoute = $isFamily ? 'transactions.family' : 'transactions.index';
     $m = $month->format('Y-m');
     $keep = $barsRange === '6' ? [] : ['bars' => $barsRange];
-    $bars = collect($series)->map(fn ($p) => $p + ['href' => route($dash, $keep + ['month' => $p['period']->from->format('Y-m')])])->all();
+    $bars = collect($series)->map(fn ($p) => $p + ['href' => route($dash, $keep + ['month' => $p['period']->from->format('Y-m')]), 'active' => $p['period']->from->format('Y-m') === $m])->all();
     $swipeTo = route($isFamily ? 'dashboard' : 'family.dashboard', ['month' => $m] + $keep);
 @endphp
 <x-app-layout wide>

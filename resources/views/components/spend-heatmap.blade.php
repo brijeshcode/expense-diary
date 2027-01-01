@@ -1,21 +1,30 @@
-{{-- Daily spending heatmap. $days = ['Y-m-d' => paise], $heat = '12m' or a year, $years = tab years, $listRoute = transactions route. --}}
+{{-- Daily spending heatmap, one block of week columns per month. $days = ['Y-m-d' => paise], $heat = '12m' or a year, $years = tab years, $listRoute = transactions route.
+     Hover/tap a day loads that day's rows from the transactions list fragment. --}}
 @props(['days', 'heat', 'years', 'listRoute'])
 @php
     [$from, $to] = \App\Actions\Dashboard\DailySpend::bounds($heat);
-    $start = $from->startOfWeek();
-    $weeks = (int) ceil(($start->diffInDays($to) + 1) / 7);
     $max = max(1, max($days ?: [0]));
     $shades = ['bg-gray-200', 'bg-brand-200', 'bg-brand-400', 'bg-brand-600', 'bg-brand-800'];
     $level = fn ($v) => $v > 0 ? min(4, (int) ceil($v * 4 / $max)) : 0;
-    $cell = 15; // 12px square + 3px gap
-    $months = []; $prev = null;
-    for ($w = 0; $w < $weeks; $w++) {
-        $m = $start->addWeeks($w)->max($from)->format('M');
-        if ($m !== $prev) { $months[$w] = $m; $prev = $m; }
+    $months = [];
+    for ($m = $from->startOfMonth(); $m->lte($to); $m = $m->addMonth()) {
+        $first = $m->max($from);
+        $last = $m->endOfMonth()->startOfDay()->min($to);
+        $start = $first->startOfWeek();
+        $months[] = ['label' => $m->format($m->month === 1 || $m->eq($from->startOfMonth()) ? "M 'y" : 'M'), 'first' => $first, 'last' => $last, 'start' => $start, 'weeks' => (int) ceil(($start->diffInDays($last) + 1) / 7)];
     }
 @endphp
-<div x-data="{ info: '', href: '' }">
-    <div class="mb-2 flex items-center justify-between gap-2">
+<div x-data="{ info: '', href: '', rows: '', cache: {}, key: null,
+    async show(key, info, href) {
+        this.key = key; this.info = info; this.href = href;
+        if (! (key in this.cache)) {
+            this.rows = '';
+            const r = await fetch(href + '&fragment=1', { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+            this.cache[key] = r.ok ? await r.text() : '';
+        }
+        if (this.key === key) this.rows = this.cache[key];
+    } }">
+    <div class="mb-3 flex items-center justify-between gap-2">
         <h3 class="text-lg font-medium text-gray-900">Daily spending</h3>
         <div class="flex max-w-[60%] overflow-x-auto rounded-lg bg-gray-100 p-0.5 text-[11px] font-medium" style="scrollbar-width: none">
             @foreach (['12m' => 'Last 12 months'] + array_combine($years, $years) as $value => $label)
@@ -24,31 +33,36 @@
         </div>
     </div>
     <div class="overflow-x-auto pb-1" style="scrollbar-width: thin" x-init="$nextTick(() => $el.scrollLeft = {{ $heat === '12m' ? '$el.scrollWidth' : 0 }})">
-        <div class="flex w-max gap-[3px] text-[10px] text-gray-500">
-            <div class="mr-1 grid grid-rows-[15px_repeat(7,12px)] gap-[3px] leading-[12px]">
-                <span></span>
-                @foreach (['Mon', '', 'Wed', '', 'Fri', '', ''] as $label)<span>{{ $label }}</span>@endforeach
+        <div class="flex min-w-[720px] gap-2 text-[10px] text-gray-500">
+            <div class="flex shrink-0 flex-col pr-1"><span class="h-4"></span><div class="grid flex-1 grid-rows-7 gap-[3px]">
+                @foreach (['Mon', '', 'Wed', '', 'Fri', '', ''] as $label)<span class="flex items-center">{{ $label }}</span>@endforeach</div>
             </div>
-            @for ($w = 0; $w < $weeks; $w++)
-                <div class="grid grid-rows-[15px_repeat(7,12px)] gap-[3px]">
-                    <span class="relative h-[15px] w-3"><span class="absolute left-0 whitespace-nowrap">{{ $months[$w] ?? '' }}</span></span>
-                    @for ($d = 0; $d < 7; $d++)
-                        @php $day = $start->addDays($w * 7 + $d); $key = $day->toDateString(); @endphp
-                        @if ($day->lt($from) || $day->gt($to))
-                            <span class="h-3 w-3"></span>
-                        @else
-                            @php $total = $days[$key] ?? 0; @endphp
-                            <button type="button" aria-label="{{ $day->format('D, j M Y') }}" class="h-3 w-3 rounded-[2px] {{ $shades[$level($total)] }}"
-                                @if ($total) @click="info = @js($day->format('D, j M Y').' · '.\App\Support\Money::whole($total)); href = @js(route($listRoute, ['from' => $key, 'to' => $key]))" @mouseenter="info = @js($day->format('D, j M Y').' · '.\App\Support\Money::whole($total)); href = @js(route($listRoute, ['from' => $key, 'to' => $key]))" @endif></button>
-                        @endif
-                    @endfor
+            @foreach ($months as $month)
+                <div class="min-w-0" style="flex: {{ $month['weeks'] }} 1 0">
+                    <p class="h-4 truncate">{{ $month['label'] }}</p>
+                    <div class="grid grid-flow-col gap-[3px]" style="grid-template-rows: repeat(7, minmax(0, 1fr)); grid-template-columns: repeat({{ $month['weeks'] }}, minmax(0, 1fr))">
+                        @for ($i = 0; $i < $month['weeks'] * 7; $i++)
+                            @php $day = $month['start']->addDays($i); $key = $day->toDateString(); @endphp
+                            @if ($day->lt($month['first']) || $day->gt($month['last']))
+                                <span class="aspect-square w-full"></span>
+                            @else
+                                @php $total = $days[$key] ?? 0; @endphp
+                                <button type="button" aria-label="{{ $day->format('D, j M Y') }}" class="aspect-square w-full rounded-[2px] {{ $shades[$level($total)] }} {{ $total ? 'hover:ring-2 hover:ring-brand-500' : '' }}"
+                                    @if ($total) @click="show(@js($key), @js($day->format('D, j M Y').' · '.\App\Support\Money::whole($total)), @js(route($listRoute, ['from' => $key, 'to' => $key])))" @mouseenter="$el.click()" @endif></button>
+                            @endif
+                        @endfor
+                    </div>
                 </div>
-            @endfor
+            @endforeach
         </div>
     </div>
     <div class="mt-2 flex items-center justify-between text-xs text-gray-500">
-        <p class="min-h-[1rem]" x-show="info" x-cloak><span x-text="info"></span> <a :href="href" class="font-medium text-brand-600">View</a></p>
-        <p x-show="!info" class="min-h-[1rem]">Tap a day to see its spend</p>
+        <p class="min-h-[1rem]" x-show="info" x-cloak><span class="font-medium text-gray-900" x-text="info"></span> <a :href="href" class="font-medium text-brand-600">View</a></p>
+        <p x-show="!info" class="min-h-[1rem]">Tap or hover a day to see its transactions</p>
         <div class="flex items-center gap-1">Less @foreach ($shades as $s)<span class="h-3 w-3 rounded-[2px] {{ $s }}"></span>@endforeach More</div>
+    </div>
+    <div x-show="info" x-cloak class="mt-3 -mx-4 space-y-2 sm:-mx-6">
+        <p x-show="! rows" class="px-4 text-sm text-gray-500">Loading…</p>
+        <div x-html="rows"></div>
     </div>
 </div>

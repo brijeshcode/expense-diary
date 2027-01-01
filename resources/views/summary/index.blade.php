@@ -52,6 +52,8 @@
             <p class="px-4 text-center text-sm text-gray-500 sm:px-0">{{ number_format($count) }} {{ Str::plural('transaction', $count) }}@if ($since) · Since {{ $since->format('M Y') }}@endif</p>
         @endif
 
+        <x-card><x-spend-heatmap :days="$days" :heat="$heat" :years="array_map('strval', $heatYears)" :list-route="$listRoute" /></x-card>
+
         <div class="space-y-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0">
         <div class="space-y-3">
         @if ($bars)
@@ -73,8 +75,6 @@
         </x-card>
 
         </div>
-
-        <x-card><x-spend-heatmap :days="$days" :heat="$heat" :years="array_map('strval', $heatYears)" :list-route="$listRoute" /></x-card>
 
         <x-card>
             <h3 class="mb-3 text-lg font-medium text-gray-900">{{ $period->kind === 'all' ? 'Spend by category' : 'Top Spend Areas' }}</h3>
