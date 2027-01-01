@@ -11,7 +11,7 @@
     @foreach ($monthRows->groupBy(fn ($t) => $t->date->toDateString()) as $date => $items)
         <div class="bg-white shadow-sm sm:rounded-lg overflow-hidden">
             @php $dayTotal = $items->where('type', \App\Enums\TransactionType::Expense)->sum('amount'); @endphp
-            <p class="flex items-center justify-between bg-gray-50 px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-gray-500">
+            <p class="day-head flex items-center justify-between bg-gray-50 px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-gray-500">
                 <span>{{ \Illuminate\Support\Carbon::parse($date)->format('D, j M') }}</span>
                 @if ($dayTotal)<span class="text-sm normal-case tracking-normal text-red-600">{{ \App\Support\Money::format($dayTotal) }}</span>@endif
             </p>

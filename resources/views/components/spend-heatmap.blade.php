@@ -19,7 +19,7 @@
         this.key = key; this.info = info; this.href = href;
         if (! (key in this.cache)) {
             this.rows = '';
-            const r = await fetch(href + '&fragment=1', { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+            const r = await fetch(href + '&fragment=1&after=' + key.slice(0, 7), { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
             this.cache[key] = r.ok ? await r.text() : '';
         }
         if (this.key === key) this.rows = this.cache[key];
@@ -61,8 +61,8 @@
         <p x-show="!info" class="min-h-[1rem]">Tap or hover a day to see its transactions</p>
         <div class="flex items-center gap-1">Less @foreach ($shades as $s)<span class="h-3 w-3 rounded-[2px] {{ $s }}"></span>@endforeach More</div>
     </div>
-    <div x-show="info" x-cloak class="mt-3 -mx-4 space-y-2 sm:-mx-6">
-        <p x-show="! rows" class="px-4 text-sm text-gray-500">Loading…</p>
+    <div x-show="info" x-cloak class="mt-3 overflow-hidden rounded-lg border border-gray-100 [&_.day-head]:hidden">
+        <p x-show="! rows" class="px-4 py-3 text-sm text-gray-500">Loading…</p>
         <div x-html="rows"></div>
     </div>
 </div>
