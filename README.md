@@ -12,7 +12,7 @@ Most expense apps treat all money as one pile. Expense Diary gives every user a 
 |---|---|
 | Personal and family spaces | Create a family group, join by invite code, regenerate the code, remove members, leave, delete when alone. One family per user. |
 | Transactions | Expense, income and transfer. Accounts are optional. "Where did you spend?" suggestions from past entries. Quick categories for fast entry. |
-| Categories | 91 defaults with icons and colours. Custom icons (including an LPG cylinder) and custom colours. Separate personal and family tabs. |
+| Categories | 109 defaults (91 expense, 18 income) with icons and colours. Custom icons (including an LPG cylinder) and custom colours. Separate personal and family tabs. |
 | Accounts | Optional; switch them off in Settings and the accounts UI disappears. |
 | Dashboards | Budget ring, spend trend (6M / 12M / 24M / All), top spend areas, alerts, member breakdown for the family. |
 | Budgets | Monthly budget and per-category budgets. |
