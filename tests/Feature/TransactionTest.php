@@ -253,3 +253,35 @@ it('does not leak other households descriptions', function () {
     expect(collect($res->json())->pluck('description')->all())->toBe(['Shared Mart']);
     $this->actingAs($a)->getJson('/transactions/suggestions?q=shared&scope=personal&type=expense')->assertExactJson([]);
 });
+
+it('lists all months newest first with full month totals, across pages', function () {
+    $u = User::factory()->create();
+    $acc = makeAccount($u);
+    $cat = makeCategory($u);
+    $base = ['created_by' => $u->id, 'account_id' => $acc->id, 'category_id' => $cat->id, 'amount' => 100];
+    foreach (range(1, 55) as $i) {
+        makeTxn($base + ['date' => '2026-12-'.str_pad((string) (($i % 28) + 1), 2, '0', STR_PAD_LEFT)]);
+    }
+    makeTxn(array_merge($base, ['date' => '2026-11-05', 'amount' => 25000]));
+    makeTxn(array_merge($base, ['date' => '2026-11-06', 'amount' => 5000, 'type' => 'income']));
+
+    $page1 = $this->actingAs($u)->get('/transactions')->assertOk();
+    $page1->assertSee('DEC 2026')->assertDontSee('NOV 2026')->assertSee('₹55')->assertSee('Load more');
+
+    $frag = $this->actingAs($u)->get('/transactions?page=2&after=2026-12&fragment=1')->assertOk();
+    $frag->assertDontSee('<html', false)->assertDontSee('DEC 2026')->assertSee('NOV 2026')->assertSee('₹250');
+    expect($frag->headers->get('X-Next-Url'))->toBe('');
+
+    $this->actingAs($u)->get('/transactions?page=2&after=2026-12', ['X-Requested-With' => 'XMLHttpRequest'])->assertDontSee('<html', false);
+    $this->actingAs($u)->get('/transactions?month=2026-11')->assertDontSee('DEC 2026');
+});
+
+it('never shows other users transactions in the all view or fragment', function () {
+    $u = User::factory()->create();
+    $o = User::factory()->create();
+    makeTxn(['created_by' => $o->id, 'account_id' => makeAccount($o)->id, 'category_id' => makeCategory($o)->id, 'description' => 'SecretOther', 'date' => '2026-03-01']);
+
+    $this->actingAs($u)->get('/transactions')->assertDontSee('SecretOther')->assertDontSee('MAR 2026');
+    $this->actingAs($u)->get('/transactions?fragment=1')->assertDontSee('SecretOther');
+    $this->actingAs($u)->get('/family/transactions?fragment=1')->assertRedirect();
+});
