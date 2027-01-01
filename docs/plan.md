@@ -30,3 +30,6 @@
 - [x] More category colours (36) and grouped, searchable icon picker (~196 Lucide icons)
 - [x] PIN lock (settings, `/pin` lock screen, timeout, rate limit) on top of login
 - [x] PWA: manifest, icons, service worker (static only), offline page, install button
+- [x] Accounts opt-out (Settings toggle; hides accounts UI, ignores account on save, no transfers/import accounts)
+- [x] Bar range selector 6M/12M/24M/All (`?bars=`), horizontal scroll; all-time summary + category drilldown (yearly bars, averages, paginated)
+- [x] `MonthlyTotals` aggregation service; months older than 3 years cached per holder with version-bump invalidation; `(category_id, date)` index

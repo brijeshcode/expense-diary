@@ -5,10 +5,12 @@ namespace App\Actions\Import;
 use App\Actions\Account\SaveAccount;
 use App\Actions\Category\SaveCategory;
 use App\Actions\Category\SeedDefaultCategories;
+use App\Actions\Dashboard\MonthlyTotals;
 use App\Models\Account;
 use App\Models\Category;
 use App\Models\Transaction;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -39,7 +41,7 @@ class RunImport
             $ck = $d['type'].'|'.$this->mapper->normalizeName($name);
             $categories[$ck] ??= ['name' => $name, 'type' => $d['type'], 'count' => 0];
             $categories[$ck]['count']++;
-            if ($d['account'] !== '') {
+            if ($d['account'] !== '' && $user->accounts_enabled) {
                 $ak = $this->mapper->normalizeName($d['account']);
                 $accounts[$ak] ??= ['name' => $d['account'], 'count' => 0, 'type' => $d['account_type'] ?? 'bank'];
                 $accounts[$ak]['count']++;
@@ -135,6 +137,7 @@ class RunImport
             $existing = array_flip(Transaction::inScope($user, $scope)->whereNotNull('import_hash')->pluck('import_hash')->all());
 
             $imported = 0;
+            $oldRows = false;
             $batch = [];
             $now = now()->toDateTimeString();
             foreach ($rows as $r) {
@@ -147,19 +150,21 @@ class RunImport
                 $name = $d['category'] !== '' ? $d['category'] : 'Uncategorized';
                 $batch[] = [
                     'type' => $d['type'], 'scope' => $scope, 'amount' => $d['amount'], 'date' => $d['date'],
-                    'account_id' => $d['account'] !== '' ? $accIds[$accIndex[$this->mapper->normalizeName($d['account'])]] : null,
+                    'account_id' => $accIndex ? ($accIds[$accIndex[$this->mapper->normalizeName($d['account'])] ?? -1] ?? null) : null,
                     'category_id' => $catIds[$catIndex[$d['type'].'|'.$this->mapper->normalizeName($name)]],
                     'household_id' => $scope === 'family' ? $holder->id : null,
                     'created_by' => $user->id, 'description' => $d['description'], 'note' => $d['note'], 'import_hash' => $r['hash'],
                     'created_at' => $now, 'updated_at' => $now,
                 ];
                 $imported++;
+                $oldRows = $oldRows || MonthlyTotals::isOld(Carbon::parse($d['date']));
                 if (count($batch) === self::CHUNK) {
                     Transaction::insert($batch);
                     $batch = [];
                 }
             }
             $batch && Transaction::insert($batch);
+            $oldRows && MonthlyTotals::bump($scope === 'family' ? ['household', $holder->id] : ['user', $holder->id]);
 
             usort($skipped, fn ($a, $b) => $a['row'] <=> $b['row']);
 

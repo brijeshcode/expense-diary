@@ -16,6 +16,18 @@
         </x-select-input>
     </x-card>
 
+    <x-card :title="__('Accounts')">
+        <form method="POST" action="{{ route('settings.accounts') }}">
+            @csrf @method('PATCH')
+            <label class="flex items-center gap-2 text-sm text-gray-700">
+                <input type="hidden" name="accounts_enabled" value="0">
+                <input type="checkbox" name="accounts_enabled" value="1" class="rounded border-gray-300 text-indigo-600" @checked(auth()->user()->accounts_enabled) onchange="this.form.submit()">
+                {{ __('Track accounts & balances') }}
+            </label>
+        </form>
+        <p class="mt-2 text-xs text-gray-500">{{ __('Turning this off only hides accounts. Nothing is deleted.') }}</p>
+    </x-card>
+
     <div class="space-y-4 bg-white p-4 shadow sm:rounded-lg sm:p-6">
         <h3 class="text-lg font-medium text-gray-900">{{ __('PIN lock') }}</h3>
         <p class="text-sm text-gray-600">{{ __('Ask for a 4-digit PIN when you reopen the app after a while.') }}</p>

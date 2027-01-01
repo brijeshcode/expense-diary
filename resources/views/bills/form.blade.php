@@ -24,7 +24,8 @@
                     @endforeach
                 </x-select-input>
             </div>
-            @if ($scope === 'personal')
+            @if (! auth()->user()->accounts_enabled)
+            @elseif ($scope === 'personal')
                 <div>
                     <x-input-label for="account_id" value="Account (optional)" />
                     <x-select-input id="account_id" name="account_id" class="mt-1">

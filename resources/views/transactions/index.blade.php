@@ -47,6 +47,7 @@
                             @foreach (['expense', 'income', 'transfer'] as $type)<option value="{{ $type }}" @selected(($filters['type'] ?? null) === $type)>{{ ucfirst($type) }}</option>@endforeach
                         </x-select-input>
                     </div>
+                    @if (auth()->user()->accounts_enabled)
                     <div>
                         <x-input-label for="f-account" value="Account" />
                         <x-select-input id="f-account" name="account">
@@ -54,6 +55,7 @@
                             @foreach ($filterAccounts as $account)<option value="{{ $account->id }}" @selected(($filters['account'] ?? null) == $account->id)>{{ $account->name }}</option>@endforeach
                         </x-select-input>
                     </div>
+                    @endif
                     @if ($isFamily)
                         <div class="col-span-2">
                             <x-input-label for="f-member" value="Member" />
@@ -94,7 +96,7 @@
             </form>
         </x-card>
 
-        @unless ($isFamily)
+        @if (! $isFamily && auth()->user()->accounts_enabled)
             <x-card title="Accounts">
                 <ul class="divide-y">
                     @forelse ($accounts as $account)
@@ -109,7 +111,7 @@
                 </ul>
                 <a href="{{ route('accounts.index') }}" class="mt-2 inline-block text-sm font-medium text-indigo-600">Manage accounts</a>
             </x-card>
-        @endunless
+        @endif
 
         @forelse ($days as $date => $items)
             <div class="bg-white shadow-sm sm:rounded-lg overflow-hidden">

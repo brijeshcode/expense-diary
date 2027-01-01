@@ -45,7 +45,7 @@ class ListTransactions
         if ($holder && $categories = $holder->categories()->whereIn('id', (array) ($filters['categories'] ?? []))->pluck('id')->all()) {
             $query->whereIn('category_id', $categories);
         }
-        if ($account = $user->accounts()->whereKey($filters['account'] ?? 0)->value('id')) {
+        if ($user->accounts_enabled && $account = $user->accounts()->whereKey($filters['account'] ?? 0)->value('id')) {
             $query->where(fn ($q) => $q->where('account_id', $account)->orWhere('to_account_id', $account));
         }
         if ($scope === 'family' && $holder && $member = $holder->users()->whereKey($filters['member'] ?? 0)->value('users.id')) {

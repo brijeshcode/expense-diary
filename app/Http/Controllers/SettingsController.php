@@ -51,6 +51,14 @@ class SettingsController extends Controller
         return back()->with('status', __('Lock timeout saved.'));
     }
 
+    // Hides account features only; accounts and linked transactions stay untouched.
+    public function accounts(Request $request): RedirectResponse
+    {
+        $request->user()->forceFill(['accounts_enabled' => $request->boolean('accounts_enabled')])->save();
+
+        return back()->with('status', __('Account tracking saved.'));
+    }
+
     public function disable(Request $request): RedirectResponse
     {
         $user = $request->user();

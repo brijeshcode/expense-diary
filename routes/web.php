@@ -41,10 +41,11 @@ Route::middleware(['auth', 'pin'])->prefix('settings')->name('settings.')->contr
     Route::put('/pin', 'change')->name('pin.change');
     Route::patch('/pin/timeout', 'timeout')->name('pin.timeout');
     Route::delete('/pin', 'disable')->name('pin.disable');
+    Route::patch('/accounts', 'accounts')->name('accounts');
 });
 
 Route::middleware(['auth', 'pin'])->group(function () {
-    Route::resource('accounts', AccountController::class)->except('show');
+    Route::resource('accounts', AccountController::class)->except('show')->middleware('accounts');
     Route::patch('/categories/{category}/quick', [CategoryController::class, 'toggleQuick'])->name('categories.quick');
     Route::resource('categories', CategoryController::class)->except('show');
     Route::get('/transactions/suggestions', [TransactionController::class, 'suggestions'])->name('transactions.suggestions');

@@ -33,3 +33,7 @@ Install prompt, service worker and PIN lock's background check need HTTPS in pro
 
 ## Category defaults sync
 - `php artisan categories:sync-defaults`: idempotent. Renames/merges "Gas" into "Gas Cylinder", applies default expense colours/icons (overwrites), moves cylinder/LPG-like spends (by description/note) into "Gas Cylinder" per holder. Prints counts.
+
+## Report cache
+- Monthly aggregates older than 3 years are cached in the default cache store (file) under `agg:{user|household}:{id}:v{n}:{Y-m}`. Edits, deletes and imports of old rows bump `agg-ver:...` automatically.
+- `php artisan cache:clear` resets them (they rebuild on the next report view).

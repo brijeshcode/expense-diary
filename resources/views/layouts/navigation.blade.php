@@ -45,7 +45,7 @@
 
                     <x-slot name="content">
                         <x-nav-label>{{ __('Money') }}</x-nav-label>
-                        <x-dropdown-link :href="route('accounts.index')">{{ __('Accounts') }}</x-dropdown-link>
+                        @if (Auth::user()->accounts_enabled)<x-dropdown-link :href="route('accounts.index')">{{ __('Accounts') }}</x-dropdown-link>@endif
                         <x-dropdown-link :href="route('bills.index')">{{ __('Bills') }}</x-dropdown-link>
                         <x-dropdown-link :href="route('goals.index')">{{ __('Goals') }}</x-dropdown-link>
                         <x-dropdown-link :href="route('budgets.index')">{{ __('Budgets') }}</x-dropdown-link>
@@ -105,7 +105,7 @@
 
             <div class="mt-3 space-y-1">
                 <x-nav-label>{{ __('Money') }}</x-nav-label>
-                <x-responsive-nav-link :href="route('accounts.index')" :active="request()->routeIs('accounts.*')">{{ __('Accounts') }}</x-responsive-nav-link>
+                @if (Auth::user()->accounts_enabled)<x-responsive-nav-link :href="route('accounts.index')" :active="request()->routeIs('accounts.*')">{{ __('Accounts') }}</x-responsive-nav-link>@endif
                 <x-responsive-nav-link :href="route('bills.index')" :active="request()->routeIs('bills.*')">{{ __('Bills') }}</x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('goals.index')" :active="request()->routeIs('goals.*')">{{ __('Goals') }}</x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('budgets.index')" :active="request()->routeIs('budgets.*')">{{ __('Budgets') }}</x-responsive-nav-link>

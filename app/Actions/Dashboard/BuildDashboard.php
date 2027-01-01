@@ -16,18 +16,19 @@ use Illuminate\Database\Eloquent\Builder;
 
 class BuildDashboard
 {
-    public function __construct(private PeriodSpend $series, private SpendAreas $areas, private DueBills $bills, private ListGoals $goals) {}
+    public function __construct(private PeriodSpend $series, private SpendAreas $areas, private MonthlyTotals $totals, private DueBills $bills, private ListGoals $goals) {}
 
     /**
      * Everything the dashboard shows for a scope ("personal" or "family") and month. Money is paise;
      * shares are basis points (1% = 100) from integer math.
      */
-    public function handle(User $user, string $scope, CarbonInterface $month): array
+    public function handle(User $user, string $scope, CarbonInterface $month, string $bars = '6'): array
     {
         $holder = $user->holderFor($scope);
         $expenses = fn () => Transaction::query()->inScope($user, $scope)->where('type', TransactionType::Expense);
 
-        $spent = (int) $expenses()->inMonth($month)->sum('amount');
+        $totals = $this->totals->period($user, $scope, Period::month($month));
+        $spent = $totals['expense'];
         $budget = $holder?->monthly_budget;
 
         return [
@@ -37,14 +38,15 @@ class BuildDashboard
             'over' => $budget !== null && $spent > $budget,
             'ringBp' => $budget ? min(10000, Money::basisPoints($spent, $budget)) : 0,
             'daysLeft' => $this->daysLeft($month),
-            'balance' => $scope === 'personal'
+            'income' => $totals['income'],
+            'balance' => $scope === 'personal' && $user->accounts_enabled
                 ? $user->accounts()->where('archived', false)->get()->sum(fn ($a) => $a->balance())
                 : null,
-            'series' => $this->series->handle($expenses(), Period::month($month)),
+            'series' => $this->series->handle($user, $scope, Period::month($month), $bars),
             'latest' => Transaction::query()->inScope($user, $scope)->inMonth($month)
                 ->with(['category', 'account', 'toAccount', 'creator'])
                 ->orderByDesc('date')->orderByDesc('id')->limit(3)->get(),
-            'areas' => $this->areas->handle($expenses(), Period::month($month), $spent),
+            'areas' => $this->areas->handle($user, $scope, Period::month($month), $spent),
             'alerts' => $holder ? $this->alerts($holder, $expenses(), $month) : [],
             'billsDue' => $this->bills->thisMonth($user, $scope),
             'upcomingBills' => $holder ? $this->bills->active($user, $scope)->take(3) : collect(),

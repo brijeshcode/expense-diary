@@ -120,6 +120,21 @@ final class Period
         return array_map(fn (int $i) => $this->shift($i), range(-($count - 1), 0));
     }
 
+    /** How many periods (this one included) reach back to the one holding $first; weeks are capped at 104. */
+    public function countSince(CarbonInterface $first): int
+    {
+        $first = CarbonImmutable::instance($first);
+        $n = match ($this->kind) {
+            'week' => (int) self::week($first)->from->diffInWeeks($this->from) + 1,
+            'month' => ($this->from->year - $first->year) * 12 + $this->from->month - $first->month + 1,
+            'year' => $this->from->year - $first->year + 1,
+            'fy' => $this->from->year - self::fy($first)->from->year + 1,
+            default => 1,
+        };
+
+        return max(1, min($n, $this->kind === 'week' ? 104 : 1200));
+    }
+
     public function days(): int
     {
         return (int) $this->from->diffInDays($this->to) + 1;

@@ -3,7 +3,8 @@
     $selectedAccount = old('account_id', $transaction->account_id);
     $selectedTo = old('to_account_id', $transaction->to_account_id);
     $selectedCategory = $personalCategories->merge($familyCategories)->firstWhere('id', (int) old('category_id', $transaction->category_id));
-    $canTransfer = $accounts->count() >= 2;
+    $useAccounts = auth()->user()->accounts_enabled;
+    $canTransfer = $useAccounts && $accounts->count() >= 2;
 @endphp
 <x-app-layout>
     <x-slot name="header"><h2 class="font-semibold text-xl text-gray-800">{{ $isEdit ? __('Edit transaction') : __('Add transaction') }}</h2></x-slot>
@@ -25,8 +26,8 @@
             @csrf
             @if ($isEdit) @method('PUT') @endif
 
-            <x-segmented name="type" model="type" :options="['expense' => 'Expense', 'income' => 'Income', 'transfer' => 'Transfer']" :disabled="$canTransfer ? [] : ['transfer']" />
-            @unless ($canTransfer)<p class="-mt-2 text-xs text-gray-500">Add two accounts to transfer</p>@endunless
+            <x-segmented name="type" model="type" :options="$useAccounts ? ['expense' => 'Expense', 'income' => 'Income', 'transfer' => 'Transfer'] : ['expense' => 'Expense', 'income' => 'Income']" :disabled="$canTransfer ? [] : ['transfer']" />
+            @if ($useAccounts && ! $canTransfer)<p class="-mt-2 text-xs text-gray-500">Add two accounts to transfer</p>@endif
 
             <div>
                 <x-input-label for="amount" value="Amount (₹)" />
@@ -72,6 +73,7 @@
                 <x-input-error :messages="$errors->get('category_id')" class="mt-1" />
             </div>
 
+            @if ($useAccounts)
             <div>
                 <x-input-label for="account_id"><span x-text="type === 'transfer' ? 'From account' : 'Account'">Account</span></x-input-label>
                 <x-select-input id="account_id" name="account_id" class="mt-1" x-bind:required="type === 'transfer'">
@@ -95,6 +97,7 @@
                 </x-select-input>
                 <x-input-error :messages="$errors->get('to_account_id')" class="mt-1" />
             </div>
+            @endif
 
             <div>
                 <x-input-label for="date" value="Date" />
