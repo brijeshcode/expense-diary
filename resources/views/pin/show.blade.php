@@ -7,8 +7,8 @@
         <style>
             .pin { --p-key: #eef0f2; --p-key-down: #d9dde2; --p-ring: #6b7280; --p-text: #111827; --p-sub: #4b5563; color: var(--p-text); touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
             .dark .pin { --p-key: var(--card); --p-key-down: var(--hover); --p-ring: var(--faint); --p-text: var(--text); --p-sub: var(--muted); }
-            .pin-key { height: 4.5rem; width: 4.5rem; margin-inline: auto; border-radius: 9999px; background: var(--p-key); font-size: 1.75rem; font-weight: 500; touch-action: manipulation; transition: transform 90ms, background-color 90ms; }
-            .pin-key:active:not(:disabled) { transform: scale(.94); background: var(--p-key-down); }
+            .pin-key { height: 4rem; width: 4rem; margin-inline: auto; border-radius: 9999px; background: transparent; border: 1px solid var(--p-key-down); font-size: 1.5rem; font-weight: 400; font-variant-numeric: tabular-nums; touch-action: manipulation; transition: transform 90ms, background-color 90ms; }
+            .pin-key:active:not(:disabled) { transform: scale(.94); background: #0f7a55; border-color: #0f7a55; color: #fff; }
             .pin-key:disabled { opacity: .5; }
             .pin-key:focus-visible, .pin-link:focus-visible { outline: 2px solid #34d399; outline-offset: 3px; }
             .pin-dot { display: flex; height: 1.125rem; width: 1.125rem; align-items: center; justify-content: center; border-radius: 9999px; border: 2px solid var(--p-ring); transition: background-color 120ms, border-color 120ms; }
@@ -43,14 +43,14 @@
                 <input type="hidden" name="pin" :value="digits">
             </form>
 
-            <div class="grid w-full grid-cols-3 gap-4">
+            <div class="grid w-full max-w-[16rem] grid-cols-3 gap-x-6 gap-y-4">
                 @foreach ([1, 2, 3, 4, 5, 6, 7, 8, 9] as $n)
                     <button type="button" @click="add('{{ $n }}')" :disabled="busy" aria-label="{{ $n }}" class="pin-key">{{ $n }}</button>
                 @endforeach
                 <span></span>
                 <button type="button" @click="add('0')" :disabled="busy" aria-label="0" class="pin-key">0</button>
-                <button type="button" @click="back()" @pointerdown="hold()" @pointerup="release()" @pointerleave="release()" @pointercancel="release()" @contextmenu.prevent :disabled="busy" aria-label="{{ __('Backspace') }}" class="pin-key flex items-center justify-center" style="background: transparent">
-                    @svg('lucide-delete', 'h-7 w-7')
+                <button type="button" @click="back()" @pointerdown="hold()" @pointerup="release()" @pointerleave="release()" @pointercancel="release()" @contextmenu.prevent :disabled="busy" aria-label="{{ __('Backspace') }}" class="pin-key flex items-center justify-center" style="border-color: transparent">
+                    @svg('lucide-delete', 'h-6 w-6')
                 </button>
             </div>
 
