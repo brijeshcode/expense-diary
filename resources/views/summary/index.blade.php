@@ -9,7 +9,7 @@
     $fyYears = range(max($firstYear - 1, 1900), max($fyStart, $period->from->year));
     $bars = collect($series)->map(fn ($p) => $p + ['href' => route('summary', $keep + $p['period']->query())])->all();
 @endphp
-<x-app-layout>
+<x-app-layout wide>
     <x-slot name="header">
         <div class="flex items-center justify-between">
             <h2 class="font-semibold text-xl text-gray-800">{{ __('Summary') }}@if ($isFamily) · Family @endif</h2>
@@ -17,7 +17,7 @@
         </div>
     </x-slot>
 
-    <div class="py-4 max-w-3xl mx-auto sm:px-6 lg:px-8 space-y-3 pb-24" x-data="{ sheet: false, tab: null }" @keydown.escape.window="sheet = false">
+    <div x-data="{ sheet: false, tab: null }" @keydown.escape.window="sheet = false" class="space-y-3">
         <div class="flex items-center gap-2 px-4 sm:px-0">
             <form method="GET" action="{{ route('summary') }}" class="flex-1">
                 <input type="hidden" name="scope" value="{{ $scope }}">
@@ -41,6 +41,8 @@
             <div><p class="text-xs text-gray-500">Balance</p><x-money :amount="$income - $spent" /></div>
         </div>
 
+        <div class="space-y-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0">
+        <div class="space-y-3">
         @if ($bars)
             <x-card><x-month-bars :series="$bars" /></x-card>
         @endif
@@ -58,6 +60,8 @@
                 @endforelse
             </div>
         </x-card>
+
+        </div>
 
         <x-card>
             <h3 class="mb-3 text-lg font-medium text-gray-900">Top Spend Areas</h3>
@@ -77,6 +81,7 @@
                 <p class="py-4 text-center text-sm text-gray-500">No spending in this period.</p>
             @endif
         </x-card>
+        </div>
 
         <div x-show="sheet" x-cloak class="fixed inset-0 z-50 flex items-end justify-center bg-gray-900/50" @click.self="sheet = false">
             <div class="max-h-[85vh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-white p-4 shadow-xl">

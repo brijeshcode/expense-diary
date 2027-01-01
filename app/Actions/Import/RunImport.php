@@ -4,6 +4,7 @@ namespace App\Actions\Import;
 
 use App\Actions\Account\SaveAccount;
 use App\Actions\Category\SaveCategory;
+use App\Actions\Category\SeedDefaultCategories;
 use App\Models\Account;
 use App\Models\Category;
 use App\Models\Transaction;
@@ -13,6 +14,10 @@ use Illuminate\Validation\ValidationException;
 
 class RunImport
 {
+    private const ACCOUNT_ICONS = ['cash' => 'banknote', 'bank' => 'landmark', 'card' => 'credit-card', 'wallet' => 'wallet'];
+
+    private const CHUNK = 500;
+
     public function __construct(private ImportMapper $mapper, private SaveCategory $saveCategory, private SaveAccount $saveAccount) {}
 
     /**
@@ -21,7 +26,7 @@ class RunImport
      * @param  list<array{row:int,error:?string,data:?array}>  $parsed
      * @return array{categories: list<array{name:string,type:string,count:int,match:?int}>, accounts: list<array{name:string,count:int,match:?int}>}
      */
-    public function plan(User $user, string $scope, array $parsed): array
+    public function plan(User $user, string $scope, array $parsed, bool $createAccounts = false): array
     {
         $categories = [];
         $accounts = [];
@@ -36,7 +41,7 @@ class RunImport
             $categories[$ck]['count']++;
             if ($d['account'] !== '') {
                 $ak = $this->mapper->normalizeName($d['account']);
-                $accounts[$ak] ??= ['name' => $d['account'], 'count' => 0];
+                $accounts[$ak] ??= ['name' => $d['account'], 'count' => 0, 'type' => $d['account_type'] ?? 'bank'];
                 $accounts[$ak]['count']++;
             }
         }
@@ -50,6 +55,7 @@ class RunImport
         $own = $user->accounts()->where('archived', false)->get();
         foreach ($accounts as $ak => &$a) {
             $a['match'] = $own->first(fn ($e) => $this->mapper->normalizeName($e->name) === $ak)?->id;
+            $a['default'] = $a['match'] ?? ($createAccounts ? 'create' : 'none');
         }
         unset($a);
 
@@ -62,12 +68,12 @@ class RunImport
      *
      * @return array{imported:int,skipped:list<array{row:int,reason:string}>,created:list<string>}
      */
-    public function handle(User $user, string $scope, array $parsed, array $categoryChoices = [], array $accountChoices = []): array
+    public function handle(User $user, string $scope, array $parsed, array $categoryChoices = [], array $accountChoices = [], bool $createAccounts = false): array
     {
         $holder = $user->holderFor($scope)
             ?? throw ValidationException::withMessages(['scope' => 'Join a family group to import family transactions.']);
         $holderKey = ($scope === 'family' ? 'h' : 'u').$holder->id;
-        $plan = $this->plan($user, $scope, $parsed);
+        $plan = $this->plan($user, $scope, $parsed, $createAccounts);
 
         return DB::transaction(function () use ($user, $scope, $parsed, $categoryChoices, $accountChoices, $plan, $holderKey, $holder) {
             $created = [];
@@ -76,7 +82,7 @@ class RunImport
                 $choice = $categoryChoices[$i] ?? ($c['match'] ?? 'new');
                 if ($choice === 'new') {
                     $cat = $this->saveCategory->handle($user, [
-                        'name' => mb_substr($c['name'], 0, 60), 'type' => $c['type'], 'icon' => 'circle', 'scope' => $scope, 'is_quick' => false,
+                        'name' => mb_substr($c['name'], 0, 60), 'type' => $c['type'], 'icon' => $this->iconFor($c['name'], $c['type']), 'scope' => $scope, 'is_quick' => false,
                         'color' => config('money.colors')[crc32($this->mapper->normalizeName($c['name'])) % count(config('money.colors'))],
                     ]);
                     $created[] = $cat->name;
@@ -90,12 +96,12 @@ class RunImport
 
             $accIds = [];
             foreach ($plan['accounts'] as $i => $a) {
-                $choice = $accountChoices[$i] ?? ($a['match'] ?? 'none');
+                $choice = $accountChoices[$i] ?? $a['default'];
                 if ($choice === 'none') {
                     $accIds[$i] = null;
                 } elseif ($choice === 'create') {
                     $acc = $this->saveAccount->handle($user, [
-                        'name' => mb_substr($a['name'], 0, 100), 'type' => 'bank', 'opening_balance' => 0, 'icon' => 'landmark',
+                        'name' => mb_substr($a['name'], 0, 100), 'type' => $a['type'], 'opening_balance' => 0, 'icon' => self::ACCOUNT_ICONS[$a['type']] ?? 'landmark',
                         'color' => config('money.colors')[crc32($this->mapper->normalizeName($a['name'])) % count(config('money.colors'))],
                     ]);
                     $accIds[$i] = $acc->id;
@@ -125,12 +131,12 @@ class RunImport
                 $rows[] = ['p' => $p, 'hash' => sha1($base.'|'.$seen[$base])];
             }
 
-            $existing = [];
-            foreach (array_chunk(array_column($rows, 'hash'), 500) as $chunk) {
-                $existing += array_flip(Transaction::whereIn('import_hash', $chunk)->pluck('import_hash')->all());
-            }
+            // One query for every hash already stored for this holder.
+            $existing = array_flip(Transaction::inScope($user, $scope)->whereNotNull('import_hash')->pluck('import_hash')->all());
 
             $imported = 0;
+            $batch = [];
+            $now = now()->toDateTimeString();
             foreach ($rows as $r) {
                 $d = $r['p']['data'];
                 if (isset($existing[$r['hash']])) {
@@ -139,20 +145,39 @@ class RunImport
                     continue;
                 }
                 $name = $d['category'] !== '' ? $d['category'] : 'Uncategorized';
-                Transaction::create([
+                $batch[] = [
                     'type' => $d['type'], 'scope' => $scope, 'amount' => $d['amount'], 'date' => $d['date'],
                     'account_id' => $d['account'] !== '' ? $accIds[$accIndex[$this->mapper->normalizeName($d['account'])]] : null,
                     'category_id' => $catIds[$catIndex[$d['type'].'|'.$this->mapper->normalizeName($name)]],
                     'household_id' => $scope === 'family' ? $holder->id : null,
                     'created_by' => $user->id, 'description' => $d['description'], 'note' => $d['note'], 'import_hash' => $r['hash'],
-                ]);
+                    'created_at' => $now, 'updated_at' => $now,
+                ];
                 $imported++;
+                if (count($batch) === self::CHUNK) {
+                    Transaction::insert($batch);
+                    $batch = [];
+                }
             }
+            $batch && Transaction::insert($batch);
 
             usort($skipped, fn ($a, $b) => $a['row'] <=> $b['row']);
 
             return ['imported' => $imported, 'skipped' => $skipped, 'created' => $created];
         });
+    }
+
+    // Icon of the default category with the same name and type, else a plain circle.
+    private function iconFor(string $name, string $type): string
+    {
+        $norm = $this->mapper->normalizeName($name);
+        foreach ($type === 'income' ? SeedDefaultCategories::INCOME : SeedDefaultCategories::EXPENSE as [$n, $icon]) {
+            if ($this->mapper->normalizeName($n) === $norm) {
+                return $icon;
+            }
+        }
+
+        return 'circle';
     }
 
     private function scopeCategories(User $user, string $scope)

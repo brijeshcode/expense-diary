@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\Category\SeedDefaultCategories;
 use App\Actions\Import\CsvReader;
 use App\Actions\Import\ImportMapper;
 use App\Models\Account;
@@ -131,7 +132,7 @@ it('imports amount + type file with category auto-match and creation', function 
         ->and($t[0]->description)->toBe('Lunch, with team')->and($t[0]->created_by)->toBe($user->id)->and($t[0]->scope->value)->toBe('personal')
         ->and($t[1]->type->value)->toBe('income');
     $salary = Category::firstWhere('name', 'Salary');
-    expect($salary->icon)->toBe('circle')->and($salary->is_quick)->toBeFalse()->and($salary->user_id)->toBe($user->id)->and($salary->type->value)->toBe('income');
+    expect($salary->icon)->toBe('banknote')->and($salary->is_quick)->toBeFalse()->and($salary->user_id)->toBe($user->id)->and($salary->type->value)->toBe('income');
     expect(Storage::disk('local')->allFiles("imports/{$user->id}"))->toBe([]);
 
     $this->get('/import/result')->assertOk()->assertSee('2 imported')->assertSee('Transfers are not imported');
@@ -271,4 +272,102 @@ it('deletes the stored file after import and prunes files older than a day', fun
     touch(Storage::disk('local')->path("imports/{$user->id}/{$fresh}.csv"), now()->subDays(2)->getTimestamp());
     $this->artisan('imports:prune')->assertSuccessful();
     expect(ImportStore::exists($user->id, $fresh))->toBeFalse();
+});
+
+// --- Moneyview export --------------------------------------------------------
+
+function moneyviewTsv(array $rows): string
+{
+    $head = "Date\tType\tSubType\tTxn Type\tPayment Type\tMerchant/Receiver/Sender\tCategory\tBank Name\tAccount Id\tAccount Type\tCredit\tDebit\tBalance\tOutstanding\tAvailable Limit\tNotes\n";
+
+    return $head.implode("\n", array_map(fn ($r) => implode("\t", $r), $rows))."\n";
+}
+
+function mvRow(string $date = '2017/Oct/16 13:55:04', string $type = 'debit-transaction', string $sub = 'expense', string $desc = 'Tea', string $cat = 'Others', string $credit = '0.0', string $debit = '10.0'): array
+{
+    return [$date, $type, $sub, 'regular', 'null', $desc, $cat, 'Cash Spend', 'cash', 'cash', $credit, $debit, '0.0', '0.0', '0.0', 'null'];
+}
+
+function uploadTsv($test, User $user, string $contents): string
+{
+    $test->actingAs($user)->post('/import', ['file' => UploadedFile::fake()->createWithContent('export.tsv', $contents), 'scope' => 'personal'])->assertSessionDoesntHaveErrors();
+
+    return basename(collect(Storage::disk('local')->allFiles("imports/{$user->id}"))->first(fn ($f) => str_ends_with($f, '.csv')), '.csv');
+}
+
+it('detects a Moneyview export and presets the mapping', function () {
+    [$user] = importUser();
+    $id = uploadTsv($this, $user, csvFixture('moneyview_sample.tsv'));
+
+    $this->get("/import/{$id}/map")->assertOk()->assertSee('Detected: Moneyview export');
+    $csv = (new CsvReader)->read(csvFixture('moneyview_sample.tsv'));
+    $mapper = new ImportMapper;
+    expect($mapper->moneyviewColumns($csv['headers']))->not->toBeNull()
+        ->and($mapper->moneyviewMapping($mapper->moneyviewColumns($csv['headers'])))->toMatchArray(['date' => 0, 'description' => 5, 'category' => 6, 'credit' => 10, 'debit' => 11, 'note' => 15])
+        ->and($mapper->detectDateFormat(array_column($csv['rows'], 0)))->toBe('Y/M/d')
+        ->and($mapper->moneyviewColumns(['Date', 'Amount']))->toBeNull();
+});
+
+it('imports the Moneyview sample end to end', function () {
+    [$user] = importUser();
+    (new SeedDefaultCategories)->handle($user);
+    $existingCash = Account::factory()->create(['user_id' => $user->id, 'name' => 'Cash']);
+
+    $id = uploadTsv($this, $user, csvFixture('moneyview_sample.tsv'));
+    $this->post("/import/{$id}/map", ['mapping' => (new ImportMapper)->moneyviewMapping((new ImportMapper)->moneyviewColumns((new CsvReader)->read(csvFixture('moneyview_sample.tsv'))['headers'])), 'format' => 'Y/M/d'])->assertRedirect();
+    $this->get("/import/{$id}/categories")->assertOk()->assertSee('OBC ORBC-x0222');
+    $this->post("/import/{$id}/run")->assertRedirect('/import/result');
+
+    $t = Transaction::orderBy('date')->orderBy('id')->get();
+    expect($t)->toHaveCount(5)
+        ->and($t->pluck('date')->map->format('Y-m-d')->all())->toBe(['2017-10-16', '2017-10-17', '2017-10-17', '2017-10-18', '2017-10-18'])
+        ->and($t->pluck('amount')->all())->toBe([25000, 252000, 39900, 65000, 5600])
+        ->and($t[0]->description)->toBe('Bike ⛽ petrol')
+        ->and($t->pluck('note')->filter()->all())->toBe([]);
+
+    expect(Category::where('user_id', $user->id)->where('name', 'Milk')->first()?->icon)->toBe('circle');
+    $obc = Account::where('user_id', $user->id)->where('name', 'OBC ORBC-x0222')->first();
+    expect($obc->type->value)->toBe('bank')
+        ->and(Account::where('user_id', $user->id)->where('name', 'Cash')->count())->toBe(1)
+        ->and($t[0]->account_id)->toBe($existingCash->id)
+        ->and($t->firstWhere('amount', 39900)->account_id)->toBe($obc->id);
+});
+
+it('maps Moneyview credit to income, skips zero amounts and transfers, and is idempotent', function () {
+    [$user] = importUser();
+    $tsv = moneyviewTsv([
+        mvRow(cat: 'Salary', type: 'credit-transaction', sub: 'income', credit: '5000.0', debit: '0.0', desc: 'Pay'),
+        mvRow(desc: 'Nothing', credit: '0.0', debit: '0.0'),
+        mvRow(desc: 'Own', sub: 'transfer'),
+        mvRow(desc: 'Move', cat: 'A/c to A/c'),
+    ]);
+    $run = function () use ($tsv, $user) {
+        $id = uploadTsv($this, $user, $tsv);
+        $this->post("/import/{$id}/map", ['mapping' => ['date' => 0, 'debit' => 11, 'credit' => 10, 'description' => 5, 'category' => 6, 'note' => 15], 'format' => 'Y/M/d']);
+        $this->post("/import/{$id}/run")->assertRedirect('/import/result');
+
+        return session('import_result');
+    };
+
+    $first = $run->call($this);
+    expect($first['imported'])->toBe(2)->and(collect($first['skipped'])->pluck('reason')->all())->toBe(['zero amount', 'transfer'])
+        ->and(Transaction::where('type', 'income')->value('amount'))->toBe(500000)
+        ->and(Transaction::where('description', 'Move')->first()->category->name)->toBe('A/c to A/c');
+
+    $second = $run->call($this);
+    expect($second['imported'])->toBe(0)->and(Transaction::count())->toBe(2);
+});
+
+it('imports a large Moneyview file in chunks', function () {
+    [$user] = importUser();
+    $rows = [];
+    foreach (range(1, 5000) as $i) {
+        $rows[] = mvRow(date: '2020/Jan/'.sprintf('%02d', $i % 28 + 1).' 10:00:00', desc: "Item {$i}", cat: 'Cat '.($i % 7), debit: (string) ($i + 0.5));
+    }
+    $id = uploadTsv($this, $user, moneyviewTsv($rows));
+    $this->post("/import/{$id}/map", ['mapping' => ['date' => 0, 'debit' => 11, 'credit' => 10, 'description' => 5, 'category' => 6, 'note' => 15], 'format' => 'Y/M/d']);
+    $this->post("/import/{$id}/run")->assertRedirect('/import/result');
+
+    expect(Transaction::count())->toBe(5000)->and(Category::where('user_id', $user->id)->where('name', 'like', 'Cat %')->count())->toBe(7)
+        ->and((int) Transaction::sum('amount'))->toBe(array_sum(range(1, 5000)) * 100 + 5000 * 50);
 });

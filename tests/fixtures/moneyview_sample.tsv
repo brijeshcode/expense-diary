@@ -1,0 +1,6 @@
+Date	Type	SubType	Txn Type	Payment Type	Merchant/Receiver/Sender	Category	Bank Name	Account Id	Account Type	Credit	Debit	Balance	Outstanding	Available Limit	Notes
+2017/Oct/16 13:55:04	debit-transaction	expense	cash-spend	cash	Bike ⛽ petrol	Bike	Cash Spend	cash	cash	0.0	250.0	0.0	0.0	0.0	null
+2017/Oct/17 09:32:00	debit-transaction	expense	cash-spend	cash	Milk bill	Milk	Cash Spend	cash	cash	0.0	2520.0	0.0	0.0	0.0	
+2017/Oct/17 09:36:46	debit-transaction	expense	regular	null	Jio recharge	Mobile	OBC	ORBC-x0222	bank	0.0	399.0	0.0	0.0	0.0	
+2017/Oct/18 07:01:57	debit-transaction	expense	cash-spend	cash	3 Bedsheets	Household	Cash Spend	cash	cash	0.0	650.0	0.0	0.0	0.0	
+2017/Oct/18 07:03:14	debit-transaction	expense	cash-spend	cash	Paneer 200g	Food & Drinks	Cash Spend	cash	cash	0.0	56.0	0.0	0.0	0.0	null

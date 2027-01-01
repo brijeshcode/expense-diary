@@ -19,6 +19,6 @@ return [
         'arrow-left-right', 'egg-fried', 'cigarette', 'cookie', 'package', 'bath', 'utensils-crossed', 'heart-handshake', 'cup-soda', 'flower',
         'apple', 'send', 'shield-check', 'hand-coins', 'salad', 'shapes', 'chart-pie', 'building-2', 'cake-slice', 'mail',
         'printer', 'beer', 'footprints', 'flower-2', 'pencil', 'chart-column', 'receipt-text', 'car-taxi-front', 'puzzle', 'luggage',
-        'qr-code', 'tree-palm',
+        'qr-code', 'tree-palm', 'circle',
     ],
 ];

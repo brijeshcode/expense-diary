@@ -21,14 +21,14 @@
             <!-- Page Heading -->
             @isset($header)
                 <header class="bg-white shadow">
-                    <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+                    <div class="{{ $width() }} mx-auto py-6 px-4 sm:px-6 lg:px-8">
                         {{ $header }}
                     </div>
                 </header>
             @endisset
 
             <!-- Page Content -->
-            <main>
+            <main class="{{ $width() }} mx-auto space-y-3 py-4 pb-24 sm:px-6 lg:px-8">
                 {{ $slot }}
             </main>
         </div>

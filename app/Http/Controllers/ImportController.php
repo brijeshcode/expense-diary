@@ -26,7 +26,7 @@ class ImportController extends Controller
     public function upload(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'file' => ['required', 'file', 'extensions:csv,txt', 'max:5120'],
+            'file' => ['required', 'file', 'extensions:csv,txt,tsv', 'max:10240'],
             'scope' => ['required', 'in:personal,family'],
         ]);
         if ($data['scope'] === 'family' && ! $request->user()->household()) {
@@ -48,11 +48,12 @@ class ImportController extends Controller
     public function map(Request $request, string $id): View
     {
         [$csv, $meta] = $this->load($request, $id);
-        $mapping = $meta['mapping'] ?? $this->mapper->autoMap($csv['headers']);
+        $mv = $this->mapper->moneyviewColumns($csv['headers']);
+        $mapping = $meta['mapping'] ?? ($mv ? $this->mapper->moneyviewMapping($mv) : $this->mapper->autoMap($csv['headers']));
         $format = $meta['format'] ?? $this->mapper->detectDateFormat(isset($mapping['date']) ? array_column($csv['rows'], $mapping['date']) : []);
 
         return view('import.map', [
-            'id' => $id, 'csv' => $csv, 'mapping' => $mapping, 'format' => $format,
+            'id' => $id, 'csv' => $csv, 'mapping' => $mapping, 'moneyview' => (bool) $mv, 'format' => $format,
             'preview' => array_slice($csv['rows'], 0, 5), 'formats' => ImportMapper::DATE_FORMATS, 'fields' => ImportMapper::FIELDS,
         ]);
     }
@@ -86,9 +87,9 @@ class ImportController extends Controller
             return redirect()->route('import.map', $id);
         }
         $user = $request->user();
-        $parsed = $this->mapper->parseRows($csv['rows'], $meta['mapping'], $meta['format']);
+        $parsed = $this->mapper->parseRows($csv['rows'], $meta['mapping'], $meta['format'], $mv = $this->mapper->moneyviewColumns($csv['headers']));
 
-        return view('import.categories', $import->plan($user, $meta['scope'], $parsed) + [
+        return view('import.categories', $import->plan($user, $meta['scope'], $parsed, (bool) $mv) + [
             'id' => $id, 'scope' => $meta['scope'], 'total' => count($parsed), 'invalid' => count(array_filter($parsed, fn ($p) => $p['error'])),
             'existingCategories' => $this->scopeCategories($user, $meta['scope']),
             'ownAccounts' => $user->accounts()->where('archived', false)->orderBy('name')->get(),
@@ -103,8 +104,8 @@ class ImportController extends Controller
         }
         $data = $request->validate(['categories' => ['array'], 'categories.*' => ['string'], 'accounts' => ['array'], 'accounts.*' => ['string']]);
 
-        $parsed = $this->mapper->parseRows($csv['rows'], $meta['mapping'], $meta['format']);
-        $result = $import->handle($request->user(), $meta['scope'], $parsed, $data['categories'] ?? [], $data['accounts'] ?? []);
+        $parsed = $this->mapper->parseRows($csv['rows'], $meta['mapping'], $meta['format'], $mv = $this->mapper->moneyviewColumns($csv['headers']));
+        $result = $import->handle($request->user(), $meta['scope'], $parsed, $data['categories'] ?? [], $data['accounts'] ?? [], (bool) $mv);
         ImportStore::delete($request->user()->id, $id);
 
         return redirect()->route('import.result')->with('import_result', $result);
