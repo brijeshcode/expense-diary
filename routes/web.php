@@ -13,9 +13,21 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SummaryController;
 use App\Http\Controllers\TransactionController;
+use App\Support\SiteStat;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => auth()->check() ? redirect()->route('dashboard') : view('welcome'));
+Route::get('/', function (Request $request) {
+    if (auth()->check()) {
+        return redirect()->route('dashboard');
+    }
+
+    $bot = preg_match('/bot|crawl|spider|slurp|preview|headless/i', (string) $request->userAgent());
+    $visits = $bot ? (int) DB::table('site_stats')->where('key', 'visits')->value('value') : SiteStat::hit('visits');
+
+    return view('welcome', ['visits' => $visits]);
+});
 
 Route::get('/robots.txt', fn () => response("User-agent: *\nAllow: /\$\nAllow: /login\nAllow: /register\nDisallow: /\n\nSitemap: ".url('/sitemap.xml')."\n", 200, ['Content-Type' => 'text/plain']));
 
