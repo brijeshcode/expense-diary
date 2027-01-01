@@ -26,7 +26,7 @@
     {{-- Mobile: one column ordered by order-N. lg+: two columns (the wrappers stop being display: contents). --}}
     <div class="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
     <div class="contents lg:flex lg:flex-col lg:gap-3">
-    <x-card x-data="{ slide: 0, ...swipe(() => slide = 1, () => slide = 0) }" data-no-swipe @touchstart.passive="swStart" @touchend="swEnd" class="order-1 lg:order-none">
+    <x-card x-data="{ slide: 0, ...swipe(() => slide = 1, () => slide = 0) }" data-no-swipe @touchstart.passive="swStart" @touchend="swEnd" class="order-1 touch-pan-y lg:order-none">
         <div x-show="slide === 0" class="flex items-center gap-4">
             <div class="relative">
                 <x-budget-ring :bp="$ringBp" :over="$over" :has-budget="$budget !== null" />
