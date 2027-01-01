@@ -39,7 +39,11 @@ class ListTransactions
         $query = Transaction::query()->inScope($user, $scope)->inPeriod($period);
         $holder = $user->holderFor($scope);
 
-        if (in_array($filters['type'] ?? null, array_column(TransactionType::cases(), 'value'), true)) {
+        $types = array_column(TransactionType::cases(), 'value');
+        if (! $user->accounts_enabled) {
+            $types = array_diff($types, [TransactionType::Transfer->value]);
+        }
+        if (in_array($filters['type'] ?? null, $types, true)) {
             $query->where('type', $filters['type']);
         }
         if ($holder && $categories = $holder->categories()->whereIn('id', (array) ($filters['categories'] ?? []))->pluck('id')->all()) {
