@@ -154,3 +154,27 @@ it('forbids the drilldown for other users and non-members', function () {
     $this->actingAs($outsider)->get("/categories/{$fam->id}/spend")->assertForbidden();
     $this->actingAs($a)->get("/categories/{$fam->id}/spend")->assertOk();
 });
+
+it('sums expense per day, scoped to the user and type', function () {
+    $u = User::factory()->create();
+    $other = User::factory()->create();
+    $cat = makeCategory($u);
+    $inc = makeCategory($u, 'income');
+    $day = now()->subDays(3)->toDateString();
+    makeTxn(['created_by' => $u->id, 'category_id' => $cat->id, 'amount' => 1000, 'date' => $day]);
+    makeTxn(['created_by' => $u->id, 'category_id' => $cat->id, 'amount' => 550, 'date' => $day]);
+    makeTxn(['created_by' => $u->id, 'category_id' => $inc->id, 'type' => 'income', 'amount' => 9999, 'date' => $day]);
+    makeTxn(['created_by' => $other->id, 'category_id' => makeCategory($other)->id, 'amount' => 7777, 'date' => $day]);
+    makeTxn(['created_by' => $u->id, 'category_id' => $cat->id, 'amount' => 123, 'date' => now()->subYears(2)->toDateString()]);
+
+    expect((new App\Actions\Dashboard\DailySpend)->handle($u, 'personal'))->toBe([$day => 1550]);
+});
+
+it('renders the daily spending heatmap with year tabs', function () {
+    $u = User::factory()->create();
+    makeTxn(['created_by' => $u->id, 'category_id' => makeCategory($u)->id, 'date' => '2025-03-10']);
+    makeTxn(['created_by' => $u->id, 'category_id' => makeCategory($u)->id, 'date' => now()->toDateString()]);
+
+    $this->actingAs($u)->get('/summary')->assertOk()->assertSee('Daily spending')->assertSee('Last 12 months')->assertSee('2025')->assertSee(now()->year);
+    $this->actingAs($u)->get('/summary?heat=2025')->assertOk()->assertSee('Mon, 10 Mar 2025');
+});
