@@ -1,190 +1,384 @@
+@php
+    $r = fn (int $rupees) => \App\Support\Money::whole($rupees * 100);
+    $name = config('app.name');
+    $linkedin = config('app.developer_linkedin');
+    $title = $name.': expense tracker and family budget for India';
+    $plural = $visits === 1 ? 'visit' : 'visits';
+    $asset = fn (string $p) => asset('assets/'.$p).'?v='.(@filemtime(public_path('assets/'.$p)) ?: 1);
+@endphp
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-type="software" data-radius="soft" data-buttons="solid" data-motion="on">
+<!-- type: software; deal: hero collage (UI collage cut by its frame), nav nav-mega, footer footer-statement, close close-word, rhythm surface-pairs, buttons tonal, mark wordmark, ground sky, palette white-link-blue with the app's green accent, type instrument, radius round.
+     effect: grain-gradient in the hero frame. moments: iris-opens (#lists), liquid-type (#free). -->
+<html lang="en" data-type="software" data-radius="round" data-ground="sky" data-buttons="tonal" data-motion="on">
     <head>
         @include('layouts.head')
-
-        <title>{{ config('app.name') }}: family and personal money, kept apart</title>
+        <title>{{ $title }}</title>
         @include('layouts.seo', [
-            'title' => config('app.name').': family and personal money, kept apart',
-            'description' => 'A free expense tracker and budget app for families in India. Keep your own spending apart from the household budget. Bills, EMIs, goals, reports and a PIN lock.',
+            'title' => $title,
+            'description' => 'A free expense tracker and budget app for families in India. Personal spending stays in your own list, the household budget lives in a shared one. Bills, EMIs, goals, reports and a PIN lock.',
         ])
         <meta name="page-type" content="software">
         <meta name="site-kind" content="software">
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet" />
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="{{ $asset('taste/system.css') }}">
+        <link rel="stylesheet" href="{{ $asset('taste/ui/cards.css') }}">
+        <link rel="stylesheet" href="{{ $asset('taste/motion/motion.css') }}">
+        <link rel="stylesheet" href="{{ $asset('taste/backgrounds/backgrounds.css') }}">
+        <link rel="stylesheet" href="{{ $asset('taste/layout/layout.css') }}">
+        <link rel="stylesheet" href="{{ $asset('taste/icons/icon.css') }}">
+        <link rel="stylesheet" href="{{ $asset('taste/ui/base.css') }}">
+        <style>
+            :root {
+                --font-display: "Instrument Sans", system-ui, sans-serif;
+                --font-text: "Instrument Sans", system-ui, sans-serif;
+                --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+                --display-weight: 500; --display-tracking: -0.028em; --display-tracking-xl: -0.036em; --display-stretch: 96%; --ly-scale: 1.04;
+            }
+        </style>
+        <link rel="stylesheet" href="{{ $asset('welcome/welcome.css') }}">
+        <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+        <script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+        <link rel="modulepreload" href="{{ $asset('taste/moments/moments.js') }}">
+        <link rel="modulepreload" href="{{ $asset('taste/moments/lib.js') }}">
     </head>
-    <body class="bg-white font-sans text-gray-900 antialiased">
-        <a href="#main" class="sr-only rounded-lg bg-white px-4 py-2 font-medium text-brand-700 focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:ring-2 focus:ring-brand-500">Skip to content</a>
-
-        <main id="main" class="animate-none">
-            {{-- 1. Hero --}}
-            <section class="flex min-h-svh flex-col bg-white" data-enter>
-                <header class="enter mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-5" style="--i: 0">
-                    <a href="/" class="rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"><x-wordmark /></a>
-                    <div class="flex items-center gap-1">
-                        <button type="button" onclick="setTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark', this)" aria-label="Toggle theme" class="btn inline-flex h-11 w-11 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
-                            @svg('lucide-moon', 'h-5 w-5 dark:hidden')
-                            @svg('lucide-sun', 'hidden h-5 w-5 dark:block')
-                        </button>
-                        <a href="{{ route('login') }}" class="inline-flex min-h-[44px] items-center rounded-lg px-3 text-sm font-semibold text-gray-700 transition hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Log in</a>
-                    </div>
-                </header>
-
-                <div class="mx-auto grid w-full max-w-6xl flex-1 items-start gap-10 px-6 pb-12 lg:grid-cols-2 lg:pt-12 lg:gap-16">
-                    <div class="min-w-0">
-                        <h1 class="enter text-4xl font-semibold leading-[1.05] tracking-tight sm:text-6xl" style="--i: 1">Family and personal money, kept apart.</h1>
-                        <p class="enter mt-5 max-w-lg text-lg text-gray-600" style="--i: 2">A free expense tracker and budget app for families in India. Your spending stays in your own list. The household budget lives in a shared one.</p>
-                        <div class="enter mt-8 flex flex-col gap-3 sm:flex-row" style="--i: 3">
-                            <x-button-link href="{{ route('register') }}">Create your account</x-button-link>
-                            <x-button-link href="{{ route('login') }}" variant="secondary">Log in</x-button-link>
+    <body>
+        <header class="nav">
+            <div class="wrap nav__bar">
+                <a class="skip-link" href="#top">Skip to content</a>
+                <a class="nav__logo" href="#top">{{ $name }}</a>
+                <nav class="nav__links" aria-label="Main">
+                    <div class="nav__item"><a class="nav__link" href="#lists">Lists</a></div>
+                    <div class="nav__item">
+                        <a class="nav__link" href="#features">Features <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                        <div class="nav__menu">
+                            <div class="wrap grid">
+                                <div class="menu-col span-3">
+                                    <p class="t-label">Track</p>
+                                    <a href="#features">Reports<span>Weekly to all-time, by category</span></a>
+                                    <a href="#features">Categories<span>109 ready, with icons and colours</span></a>
+                                    <a href="#features">Bills and EMIs<span>Due dates before they pass</span></a>
+                                </div>
+                                <div class="menu-col span-3">
+                                    <p class="t-label">Plan</p>
+                                    <a href="#features">Goals<span>Savings that fill as you add</span></a>
+                                    <a href="#lists">Family budget<span>One shared list, invite codes</span></a>
+                                    <a href="#features">PIN lock<span>Locks when you leave the app</span></a>
+                                </div>
+                                <a class="menu-card span-3 start-10" href="#lists">
+                                    <div class="panel"><div class="stage"><div class="at-corner" style="--ax: 24px; --ay: 24px">
+                                        <div class="ui wx" style="width: 230px">
+                                            <div class="wx-row"><span class="wx-badge" style="background:#7cb342"><x-glyph name="shopping-cart" class="wx-ic" /></span><div class="wx-t"><b>Monthly grocery</b><small>Added by Asha</small></div><span class="wx-amt">{{ $r(3420) }}</span></div>
+                                        </div>
+                                    </div></div></div>
+                                    <span class="t-card">Two lists, one login</span>
+                                    <span class="t-small muted">Personal or Family, per transaction.</span>
+                                </a>
+                            </div>
                         </div>
-                        <p class="enter mt-6 text-sm font-medium text-gray-600" style="--i: 4"><span class="font-semibold text-brand-700">91 categories</span> ready to use, in rupees, from the first login.</p>
                     </div>
-                    <div class="enter mx-auto w-full min-w-0 max-w-md" style="--i: 3"><x-demo-ring /></div>
+                    <div class="nav__item"><a class="nav__link" href="#import">Import</a></div>
+                    <div class="nav__item"><a class="nav__link" href="#install">Install</a></div>
+                </nav>
+                <div class="nav__actions">
+                    <button type="button" class="wx-theme" data-theme-toggle aria-label="Switch between light and dark"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+                    <a class="nav__link" href="{{ route('login') }}">Log in</a>
+                    <a class="btn btn--primary" href="{{ route('register') }}">Create your account</a>
                 </div>
-            </section>
+                <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+                    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                </button>
+            </div>
+        </header>
 
-            {{-- 2. Product --}}
-            <section class="flex min-h-svh items-center bg-gray-100 py-12" aria-labelledby="h-product">
-                <div class="mx-auto w-full max-w-6xl px-6">
-                    <h2 id="h-product" class="text-3xl font-semibold tracking-tight sm:text-4xl">Your month on one screen.</h2>
-                    <p class="mt-3 max-w-2xl text-gray-600">The ring shows what is left of the budget. Spend areas, the last six months and the latest transactions sit beside it.</p>
-                    <div class="mt-8 overflow-hidden rounded-2xl bg-gray-100 shadow-xl ring-1 ring-gray-200">
-                        <div class="flex items-center gap-1.5 border-b border-gray-200 bg-white px-4 py-3" aria-hidden="true">
-                            <span class="h-2.5 w-2.5 rounded-full bg-gray-300"></span><span class="h-2.5 w-2.5 rounded-full bg-gray-300"></span><span class="h-2.5 w-2.5 rounded-full bg-gray-300"></span>
-                            <span class="ms-3 text-xs font-medium text-gray-500">My Money</span>
+        <main id="top">
+            {{-- 1. Hero: the dashboard working. Entrance on load; one loop (three new transactions, the ring, the trend); grain-gradient ground. --}}
+            <section class="hero hero--collage" data-enter aria-labelledby="hero-h">
+                <div class="wrap"><div class="hero-text grid hero__grid">
+                    <div class="hero__text span-5">
+                        <h1 id="hero-h">Personal finance app for families in India</h1>
+                        <p class="hero__lead">Keep your own spending in a personal list and the household budget in a shared one. Free, with <span data-m-count>109</span> ready categories in rupees.</p>
+                        <div class="btn-row">
+                            <a class="btn btn--primary" href="{{ route('register') }}">Create your account<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+                            <a class="btn btn--secondary" href="{{ route('login') }}">Log in</a>
                         </div>
-                        <div class="p-3 sm:p-5"><x-demo-dashboard /></div>
+                        <p class="hero__proof">Budgets warn you at 80% and 100%.</p>
+                    </div>
+                    <div class="hero__art span-6 start-7" data-fx="grain-gradient" data-fx-seed="7" data-m-loop role="img" aria-label="The {{ $name }} dashboard: a budget ring filling as Weekly vegetables, Gas cylinder and School fees arrive in the latest transactions">
+                        <div class="ly-piece ly-piece--main" aria-hidden="true">
+                            @include('welcome.hero-window')
+                        </div>
+                    </div>
+                </div></div>
+            </section>
+
+            {{-- 2. Personal and family: the two real lists, and a transaction switched from one to the other. Moment: iris-opens. --}}
+            <section class="section ground-inverse" id="lists" aria-labelledby="lists-h" data-moment="iris-opens" data-moment-opts='{"from": "base"}'>
+                <div class="wrap">
+                    <div class="section-head">
+                        <h2 id="lists-h">Two lists, one login.</h2>
+                        <p>Mark each transaction Personal or Family. Personal ones stay in your own list. Family ones go to the shared budget and show who added them.</p>
+                    </div>
+                    <div class="lists" data-m-loop role="img" aria-label="Weekly vegetables, {{ $r(1240) }}, switched from Personal to Family and moving from My Money to the Family budget">
+                        <div class="ui wx wx-list" aria-hidden="true">
+                            <div class="wx-h"><b>My Money</b><span class="wx-chip wx-chip--plain">Personal</span></div>
+                            <div class="wx-row"><span class="wx-badge" style="background:#2dcca7"><x-glyph name="dumbbell" class="wx-ic" /></span><div class="wx-t"><b>Gym fee</b><small>Gym</small></div><span class="wx-amt">{{ $r(1500) }}</span></div>
+                            <div class="wx-row"><span class="wx-badge" style="background:#c0604a"><x-glyph name="coffee" class="wx-ic" /></span><div class="wx-t"><b>Coffee with Neha</b><small>Coffee</small></div><span class="wx-amt">{{ $r(240) }}</span></div>
+                            <div class="wx-row"><span class="wx-badge" style="background:#d4c84a"><x-glyph name="library-big" class="wx-ic" /></span><div class="wx-t"><b>Two paperbacks</b><small>Books</small></div><span class="wx-amt">{{ $r(499) }}</span></div>
+                            <div class="wx-row"><span class="wx-badge" style="background:#4a90e2"><x-glyph name="bus" class="wx-ic" /></span><div class="wx-t"><b>Metro card top-up</b><small>Bus Fare</small></div><span class="wx-amt">{{ $r(500) }}</span></div>
+                            <div class="wx-row"><span class="wx-badge" style="background:#4caf50"><x-glyph name="utensils-crossed" class="wx-ic" /></span><div class="wx-t"><b>Dinner out</b><small>Dining</small></div><span class="wx-amt">{{ $r(1120) }}</span></div>
+                            <div class="wx-row" data-move-left data-seg-on>
+                                <span class="wx-badge" style="background:#7cb342"><x-glyph name="shopping-cart" class="wx-ic" /></span>
+                                <div class="wx-t"><b>Weekly vegetables</b><small>Grocery</small></div>
+                                <span class="wx-seg"><span data-seg-personal>Personal</span><span data-seg-family>Family</span></span>
+                                <span class="wx-amt">{{ $r(1240) }}</span>
+                            </div>
+                        </div>
+                        <div class="ui wx wx-list" aria-hidden="true">
+                            <div class="wx-h"><b>Family budget</b><span class="wx-chip">Family</span></div>
+                            <div class="wx-row"><span class="wx-badge" style="background:#3c9ad8"><x-glyph name="house" class="wx-ic" /></span><div class="wx-t"><b>Rent</b><small>Rent · added by Rohan</small></div><span class="wx-amt">{{ $r(22000) }}</span></div>
+                            <div class="wx-row"><span class="wx-badge" style="background:#ffc800;color:#222"><x-glyph name="graduation-cap" class="wx-ic" /></span><div class="wx-t"><b>School fees</b><small>Education · added by Asha</small></div><span class="wx-amt">{{ $r(18500) }}</span></div>
+                            <div class="wx-row"><span class="wx-badge" style="background:#e0662a"><x-glyph name="zap" class="wx-ic" /></span><div class="wx-t"><b>Electricity bill</b><small>Bills/Utilities · added by Rohan</small></div><span class="wx-amt">{{ $r(2180) }}</span></div>
+                            <div class="wx-row"><span class="wx-badge" style="background:#e2e02a;color:#222"><x-glyph name="lpg-cylinder" class="wx-ic" /></span><div class="wx-t"><b>Gas cylinder</b><small>Gas Cylinder · added by Asha</small></div><span class="wx-amt">{{ $r(903) }}</span></div>
+                            <div class="wx-row"><span class="wx-badge" style="background:#7cb342"><x-glyph name="shopping-cart" class="wx-ic" /></span><div class="wx-t"><b>Monthly grocery</b><small>Grocery · added by Asha</small></div><span class="wx-amt">{{ $r(3420) }}</span></div>
+                            <div class="wx-row" data-move-right>
+                                <span class="wx-badge" style="background:#7cb342"><x-glyph name="shopping-cart" class="wx-ic" /></span>
+                                <div class="wx-t"><b>Weekly vegetables</b><small>Grocery · added by Rohan</small></div>
+                                <span class="wx-amt">{{ $r(1240) }}</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </section>
 
-            {{-- 3. Personal and family --}}
-            <section class="flex min-h-svh items-center bg-white py-12" aria-labelledby="h-split">
-                <div class="mx-auto w-full max-w-6xl px-6">
-                    <h2 id="h-split" class="text-3xl font-semibold tracking-tight sm:text-4xl">Two lists, one login.</h2>
-                    <p class="mt-3 max-w-2xl text-gray-600">Mark every transaction Personal or Family. Personal ones are only yours. Family ones show who added them, so nobody asks.</p>
-                    <div class="mt-8 grid gap-4 md:grid-cols-2 lg:gap-6">
-                        <x-card title="My Money" class="lift min-w-0 !shadow-none ring-1 ring-gray-200 sm:!rounded-2xl">
-                            <div class="-mx-4 divide-y sm:-mx-6">
-                                <x-demo-row icon="dumbbell" color="#2dcca7" title="Gym fee" sub="Gym" :amount="150000" />
-                                <x-demo-row icon="coffee" color="#c0604a" title="Coffee with Neha" sub="Coffee" :amount="24000" />
-                                <x-demo-row icon="library-big" color="#d4a017" title="Two paperbacks" sub="Books" :amount="49900" />
-                                <x-demo-row icon="bus" color="#4a90e2" title="Metro card top-up" sub="Bus Fare" :amount="50000" />
-                            </div>
-                        </x-card>
-                        <x-card title="Family budget" class="lift min-w-0 !shadow-none ring-1 ring-gray-200 sm:!rounded-2xl">
-                            <div class="-mx-4 divide-y sm:-mx-6">
-                                <x-demo-row icon="house" color="#3c9ad8" title="Rent" sub="Rent · added by Rohan" :amount="2200000" />
-                                <x-demo-row icon="shopping-cart" color="#7cb342" title="Monthly grocery" sub="Grocery · added by Asha" :amount="342000" />
-                                <x-demo-row icon="graduation-cap" color="#e0a100" title="School fees" sub="Education · added by Asha" :amount="1850000" />
-                                <x-demo-row icon="zap" color="#e0662a" title="Electricity bill" sub="Bills/Utilities · added by Rohan" :amount="218000" />
-                            </div>
-                        </x-card>
-                    </div>
-                </div>
-            </section>
-
-            {{-- 4. Reports --}}
-            <section class="flex min-h-svh items-center bg-gray-100 py-12" aria-labelledby="h-reports">
-                <div class="mx-auto w-full max-w-6xl px-6">
-                    <h2 id="h-reports" class="text-3xl font-semibold tracking-tight sm:text-4xl">Reports for any stretch of time.</h2>
-                    <p class="mt-3 max-w-2xl text-gray-600">Weekly, monthly, yearly, financial year or all time. Bars show the trend. Spend areas show where the money went.</p>
-                    <div class="mt-8 grid gap-4 lg:grid-cols-2 lg:gap-6">
-                        <x-card title="Spend trend" class="lift min-w-0 !shadow-none ring-1 ring-gray-200 sm:!rounded-2xl">
-                            <x-month-bars :series="[
-                                ['label' => 'Jul', 'total' => 2890000, 'href' => null], ['label' => 'Aug', 'total' => 3180000, 'href' => null],
-                                ['label' => 'Sep', 'total' => 3410000, 'href' => null], ['label' => 'Oct', 'total' => 2960000, 'href' => null],
-                                ['label' => 'Nov', 'total' => 3650000, 'href' => null], ['label' => 'Dec', 'total' => 3380000, 'href' => null],
-                                ['label' => 'Jan', 'total' => 3124000, 'href' => null],
-                            ]" />
-                        </x-card>
-                        <x-card title="Top Spend Areas" class="lift min-w-0 !shadow-none ring-1 ring-gray-200 sm:!rounded-2xl">
-                            <div class="flex items-center gap-5">
-                                <x-donut :slices="[
-                                    ['bp' => 3521, 'color' => '#3c9ad8'], ['bp' => 2055, 'color' => '#7cb342'], ['bp' => 1018, 'color' => '#ffb300'],
-                                    ['bp' => 915, 'color' => '#ff9800'], ['bp' => 1722, 'color' => '#9ca3af'],
-                                ]">
-                                    <x-money :amount="3124000" class="text-sm" />
-                                    <span class="text-xs text-gray-500">spent</span>
-                                </x-donut>
-                                <ul class="min-w-0 flex-1 space-y-2 text-sm">
-                                    @foreach ([['Rent', '#3c9ad8', '35%'], ['Grocery', '#7cb342', '21%'], ['Bills/Utilities', '#ffb300', '10%'], ['Food & Drinks', '#ff9800', '9%']] as [$n, $c, $p])
-                                        <li class="flex items-center gap-2"><span class="h-3 w-3 shrink-0 rounded-full" style="background-color: {{ $c }}"></span><span class="min-w-0 flex-1 truncate text-gray-700">{{ $n }}</span><span class="tabular-nums text-gray-500">{{ $p }}</span></li>
-                                    @endforeach
-                                </ul>
-                            </div>
-                        </x-card>
-                    </div>
-                </div>
-            </section>
-
-            {{-- 5. Security and install --}}
-            <section class="flex min-h-svh items-center bg-white py-12" aria-labelledby="h-secure">
-                <div class="mx-auto w-full max-w-6xl px-6">
-                    <h2 id="h-secure" class="text-3xl font-semibold tracking-tight sm:text-4xl">Locked, installable, easy on the eyes.</h2>
-                    <div class="mt-8 grid gap-4 md:grid-cols-3 lg:gap-6">
-                        <x-card class="lift min-w-0 !shadow-none ring-1 ring-gray-200 sm:!rounded-2xl">
-                            <h3 class="text-lg font-medium text-gray-900">PIN lock</h3>
-                            <p class="mt-1 text-sm text-gray-600">Set a 4-digit PIN. The app locks when you leave it for a while.</p>
-                            <div class="mt-4 rounded-xl bg-gray-900 p-5 text-white" aria-hidden="true">
-                                <div class="mb-4 flex justify-center gap-3">
-                                    <span class="h-3 w-3 rounded-full border-2 border-white bg-white"></span><span class="h-3 w-3 rounded-full border-2 border-white bg-white"></span>
-                                    <span class="h-3 w-3 rounded-full border-2 border-white"></span><span class="h-3 w-3 rounded-full border-2 border-white"></span>
+            {{-- 3. Features: reports (wide), categories, bills, goals, PIN. Each card's panel is its own loop. --}}
+            <section class="section" id="features" aria-labelledby="features-h">
+                <div class="wrap">
+                    <div class="section-head">
+                            <h2 id="features-h">Budgets, bills, goals and reports.</h2>
+                        </div>
+                        <div class="grid">
+                            <article class="card card--row card--open span-6">
+                                <h3>Reports for any stretch of time</h3>
+                                <p>Weekly, monthly, yearly, financial year or all time, with a drilldown into each category.</p>
+                                <div class="panel" data-m-loop>
+                                    <div class="stage stage--fade-b"><div class="at-corner" style="--ax: 32px; --ay: 32px; width: min(520px, calc(100% - 64px))">
+                                        <div class="ui wx" aria-hidden="true">
+                                            <div class="wx-h"><b>Top spend areas</b>
+                                                <span class="wx-tabs"><span>Week</span><span>Month</span><span>Year</span><span>FY</span><span>All</span></span>
+                                            </div>
+                                            <div class="wx-donut">
+                                                <svg viewBox="0 0 120 120">
+                                                    <circle cx="60" cy="60" r="50" stroke="color-mix(in oklab, var(--wx-frag-ink) 10%, transparent)" />
+                                                    @php $off = 0; @endphp
+                                                    @foreach ([[3521, '#3c9ad8'], [2055, '#7cb342'], [1018, '#ffb300'], [915, '#ff9800'], [2491, '#9ca3af']] as $i => [$bp, $col])
+                                                        <circle class="seg" cx="60" cy="60" r="50" stroke="{{ $col }}" pathLength="10000" style="--len: {{ $bp }}; --i: {{ $i }}; stroke-dasharray: {{ $bp }} 10000; stroke-dashoffset: -{{ $off }}" />
+                                                        @php $off += $bp; @endphp
+                                                    @endforeach
+                                                </svg>
+                                                <div class="wx-leg">
+                                                    @foreach ([['Rent', '#3c9ad8', '35%'], ['Grocery', '#7cb342', '21%'], ['Bills/Utilities', '#ffb300', '10%'], ['Food & Drinks', '#ff9800', '9%']] as [$n, $c, $p])
+                                                        <div><i style="background: {{ $c }}"></i><b>{{ $n }}</b><span class="wx-mute">{{ $p }}</span></div>
+                                                    @endforeach
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div></div>
                                 </div>
-                                <div class="mx-auto grid max-w-[11rem] grid-cols-3 gap-2">
-                                    @foreach ([1, 2, 3, 4, 5, 6, 7, 8, 9] as $n)
-                                        <span class="flex h-11 items-center justify-center rounded-full bg-white/10 text-lg font-medium">{{ $n }}</span>
-                                    @endforeach
-                                    <span></span><span class="flex h-11 items-center justify-center rounded-full bg-white/10 text-lg font-medium">0</span><span class="flex h-11 items-center justify-center text-white/70">@svg('lucide-delete', 'h-5 w-5')</span>
+                            </article>
+                            <article class="card card--row card--open span-6">
+                                <h3>109 ready categories</h3>
+                                <p>91 for spending and 18 for income, each with an icon and a colour. A gas cylinder is among them.</p>
+                                <div class="panel" data-m-loop>
+                                    <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max: 340px; --ax: 24px; --ay: 32px; --ay-sm: 24px">
+                                        <div class="ui wx" aria-hidden="true">
+                                            <div class="wx-suggest"><x-glyph name="search" class="wx-ic" /><span>Where did you spend?</span></div>
+                                            <div class="wx-cat">
+                                                @foreach ([['shopping-cart', '#7cb342', 'Grocery'], ['house', '#3c9ad8', 'Rent'], ['receipt-text', '#ffb300', 'Bills'], ['lpg-cylinder', '#e2e02a', 'Gas Cylinder'], ['graduation-cap', '#ffc800', 'Education'], ['coffee', '#c0604a', 'Coffee'], ['bus', '#4a90e2', 'Bus Fare'], ['dumbbell', '#2dcca7', 'Gym']] as $i => [$ic, $col, $lab])
+                                                    <div data-pop style="--i: {{ $i }}"><span class="wx-badge" style="background: {{ $col }}; {{ in_array($ic, ['lpg-cylinder', 'graduation-cap']) ? 'color:#222' : '' }}"><x-glyph :name="$ic" class="wx-ic" /></span>{{ $lab }}</div>
+                                                @endforeach
+                                            </div>
+                                        </div>
+                                    </div></div>
                                 </div>
+                            </article>
+                        </div>
+                </div>
+            </section>
+
+            <section class="section ground-surface" id="track" aria-labelledby="track-h">
+                <div class="wrap">
+                    <div class="section-head">
+                        <h2 id="track-h">Bills, goals and a PIN lock.</h2>
+                    </div>
+                    <div class="grid">
+                        <article class="card card--row card--open span-4">
+                            <h3>Bill and EMI reminders</h3>
+                            <p>Bills and EMIs show how many days are left, so nothing goes late.</p>
+                            <div class="panel" data-m-loop>
+                                <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max: 340px; --ax: 24px; --ay: 32px; --ay-sm: 24px">
+                                    <div class="ui wx" aria-hidden="true">
+                                        <div class="wx-row"><span class="wx-badge" style="background:#e0662a"><x-glyph name="zap" class="wx-ic" /></span><div class="wx-t"><b>Electricity bill</b><small>{{ $r(2180) }}</small></div>
+                                            <span class="wx-due wx-stack"><span class="wx-chip wx-chip--plain" data-tick="a">Due in 3 days</span><span class="wx-chip wx-chip--plain" data-tick="b">Due in 2 days</span><span class="wx-chip wx-chip--warn" data-tick="c">Due tomorrow</span><span class="wx-chip wx-chip--warn" data-tick="d">Due today</span></span></div>
+                                        <div class="wx-row"><span class="wx-badge" style="background:#3c9ad8"><x-glyph name="landmark" class="wx-ic" /></span><div class="wx-t"><b>Home loan EMI</b><small>{{ $r(12500) }}</small></div><span class="wx-chip wx-chip--plain">Due in 9 days</span></div>
+                                        <div class="wx-row"><span class="wx-badge" style="background:#40b8f0"><x-glyph name="tv" class="wx-ic" /></span><div class="wx-t"><b>Cable</b><small>{{ $r(450) }}</small></div><span class="wx-chip wx-chip--plain">Due in 14 days</span></div>
+                                    </div>
+                                </div></div>
                             </div>
-                        </x-card>
-                        <x-card class="lift min-w-0 !shadow-none ring-1 ring-gray-200 sm:!rounded-2xl">
-                            <h3 class="text-lg font-medium text-gray-900">Install it</h3>
-                            <p class="mt-1 text-sm text-gray-600">Add it to your home screen. It opens full screen, like any app.</p>
-                            <div class="mt-4 rounded-xl bg-gray-100 p-5" aria-hidden="true">
-                                <div class="mx-auto grid max-w-[12rem] grid-cols-4 gap-x-3 gap-y-4">
-                                    @foreach (range(1, 7) as $i)<span class="aspect-square rounded-xl bg-gray-300"></span>@endforeach
-                                    <span class="flex flex-col items-center gap-1"><x-application-logo class="aspect-square w-full" /></span>
-                                    @foreach (range(1, 4) as $i)<span class="aspect-square rounded-xl bg-gray-300"></span>@endforeach
-                                </div>
-                                <p class="mt-4 text-center text-xs font-medium text-gray-600">Add to Home screen</p>
+                        </article>
+                        <article class="card card--row card--open span-4">
+                            <h3>Savings goals that fill</h3>
+                            <p>Add money to a goal and the bar moves towards its target.</p>
+                            <div class="panel" data-m-loop>
+                                <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max: 340px; --ax: 24px; --ay: 32px; --ay-sm: 24px">
+                                    <div class="ui wx" aria-hidden="true">
+                                        <div class="wx-goal"><div class="wx-goal__top"><b>New laptop</b><span class="wx-mute">{{ $r(54000) }} of {{ $r(90000) }}</span></div><div class="wx-track"><i style="--to: .6"></i></div></div>
+                                        <div class="wx-goal"><div class="wx-goal__top"><b>Goa trip</b><span class="wx-mute">{{ $r(21000) }} of {{ $r(60000) }}</span></div><div class="wx-track"><i style="--to: .35"></i></div></div>
+                                        <div class="wx-goal"><div class="wx-goal__top"><b>Emergency fund</b><span class="wx-mute">{{ $r(70000) }} of {{ $r(100000) }}</span></div><div class="wx-track"><i style="--to: .7"></i></div></div>
+                                    </div>
+                                </div></div>
                             </div>
-                        </x-card>
-                        <x-card class="lift min-w-0 !shadow-none ring-1 ring-gray-200 sm:!rounded-2xl">
-                            <h3 class="text-lg font-medium text-gray-900">Dark mode</h3>
-                            <p class="mt-1 text-sm text-gray-600">Follows your phone, or switch it yourself in one tap.</p>
-                            <div class="mt-4 space-y-3" aria-hidden="true">
-                                <div class="rounded-xl bg-gray-100 p-2"><div class="rounded-lg bg-white"><x-demo-row icon="shopping-cart" color="#7cb342" title="Weekly vegetables" sub="Grocery" :amount="124000" /></div></div>
-                                <div class="dark rounded-xl p-2" style="background: var(--bg)"><div class="rounded-lg bg-white"><x-demo-row icon="shopping-cart" color="#7cb342" title="Weekly vegetables" sub="Grocery" :amount="124000" /></div></div>
+                        </article>
+                        <article class="card card--row card--open span-4">
+                            <h3>PIN lock for the app</h3>
+                            <p>Set a 4-digit PIN. The app asks for it when you come back.</p>
+                            <div class="panel" data-m-loop>
+                                <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max: 340px; --ax: 24px; --ay: 32px; --ay-sm: 24px">
+                                    <div class="wx-pin" aria-hidden="true">
+                                        <div class="wx-pin__dots"><i></i><i></i><i></i><i></i></div>
+                                        <div class="wx-pad"><span data-key="1">1</span><span data-key="2">2</span><span data-key="3">3</span><span data-key="4">4</span><span>5</span><span>6</span></div>
+                                    </div>
+                                </div></div>
                             </div>
-                        </x-card>
+                        </article>
                     </div>
                 </div>
             </section>
 
-            {{-- 6. Close and footer --}}
-            <section class="flex min-h-svh flex-col bg-brand-900 text-white">
-                <div class="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-6 py-16">
-                    <h2 class="max-w-3xl text-4xl font-semibold leading-[1.05] tracking-tight sm:text-6xl">Start with your own budget.</h2>
-                    <p class="mt-5 max-w-xl text-lg text-white/80">Free to use. Add your family when you are ready, and bring your history with a Moneyview CSV.</p>
-                    <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-                        <a href="{{ route('register') }}" class="btn inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#ffffff] px-5 py-2 text-sm font-semibold text-brand-900 shadow-sm hover:bg-brand-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-900">Create your account</a>
-                        <a href="{{ route('login') }}" class="btn inline-flex min-h-[44px] items-center justify-center rounded-lg border border-white/40 px-5 py-2 text-sm font-semibold text-white hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-900">Log in</a>
+            {{-- 4. Import, family groups, install. --}}
+            <section class="section" id="more" aria-labelledby="more-h">
+                <div class="wrap">
+                    <div class="section-head">
+                        <h2 id="more-h">Bring your history and your family.</h2>
+                    </div>
+                    <div class="grid">
+                        <article class="card card--row card--open span-4" id="import">
+                            <h3>Moneyview CSV import</h3>
+                            <p>Upload the export and each row becomes a transaction in the right category.</p>
+                            <div class="panel" data-m-loop>
+                                <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max: 360px; --ax: 24px; --ay: 32px; --ay-sm: 24px">
+                                    <div class="ui wx" aria-hidden="true">
+                                        <div class="wx-csv"><code>12/01, Weekly vegetables, 1240</code><x-glyph name="arrow-right" class="wx-ic wx-arrow" />
+                                            <span class="wx-csv__tx" data-conv="1"><span class="wx-badge" style="background:#7cb342"><x-glyph name="shopping-cart" class="wx-ic" /></span><span class="wx-t"><b>Weekly vegetables</b></span><span class="wx-amt">{{ $r(1240) }}</span></span></div>
+                                        <div class="wx-csv"><code>13/01, Gas cylinder, 903</code><x-glyph name="arrow-right" class="wx-ic wx-arrow" />
+                                            <span class="wx-csv__tx" data-conv="2"><span class="wx-badge" style="background:#e2e02a;color:#222"><x-glyph name="lpg-cylinder" class="wx-ic" /></span><span class="wx-t"><b>Gas cylinder</b></span><span class="wx-amt">{{ $r(903) }}</span></span></div>
+                                        <div class="wx-csv"><code>14/01, School fees, 18500</code><x-glyph name="arrow-right" class="wx-ic wx-arrow" />
+                                            <span class="wx-csv__tx" data-conv="3"><span class="wx-badge" style="background:#ffc800;color:#222"><x-glyph name="graduation-cap" class="wx-ic" /></span><span class="wx-t"><b>School fees</b></span><span class="wx-amt">{{ $r(18500) }}</span></span></div>
+                                    </div>
+                                </div></div>
+                            </div>
+                        </article>
+                        <article class="card card--row card--open span-4">
+                            <h3>Family groups with invite codes</h3>
+                            <p>Share the invite code and everyone joins the same shared list and budget.</p>
+                            <div class="panel" data-m-loop>
+                                <div class="stage"><div class="at-rise fit" style="--fit-max: 360px; --ax: 16px; --ay: 24px; --ay-sm: 16px; ">
+                                    <div class="ui wx" aria-hidden="true">
+                                        <svg class="wx-hub" viewBox="0 0 320 250" preserveAspectRatio="xMidYMid meet">
+                                            @foreach ([[56, 56], [264, 56], [56, 194], [264, 194]] as [$x, $y])
+                                                <path class="ln" d="M160 125 L{{ $x }} {{ $y }}" />
+                                                <path class="pulse" d="M160 125 L{{ $x }} {{ $y }}" pathLength="120" />
+                                            @endforeach
+                                            <circle class="core" cx="160" cy="125" r="34" />
+                                            <text class="core-t" x="160" y="123">Family</text><text class="core-t" x="160" y="140">budget</text>
+                                            @foreach ([[56, 56, 'Rohan'], [264, 56, 'Asha'], [56, 194, 'Aarav'], [264, 194, 'Meera']] as [$x, $y, $who])
+                                                <circle class="node" cx="{{ $x }}" cy="{{ $y }}" r="24" />
+                                                <text x="{{ $x }}" y="{{ $y + 4 }}">{{ $who }}</text>
+                                            @endforeach
+                                            <text class="code" x="160" y="238">Invite code</text>
+                                        </svg>
+                                    </div>
+                                </div></div>
+                            </div>
+                        </article>
+                        <article class="card card--row card--open span-4" id="install">
+                            <h3>Installable app, dark mode, backups</h3>
+                            <p>Add it to your home screen, switch to dark mode in one tap, and export your data whenever you like. Backups run daily.</p>
+                            <div class="panel" data-m-loop>
+                                <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max: 360px; --ax: 24px; --ay: 32px; --ay-sm: 24px">
+                                    <div class="ui wx" aria-hidden="true">
+                                        <div class="wx-app">
+                                            <div class="wx-phone"><div class="wx-phone__grid">
+                                                <i></i><i></i><i></i><i></i><i></i>
+                                                <x-application-logo class="wx-logo" />
+                                                <i></i><i></i><i></i><i></i><i></i><i></i>
+                                            </div></div>
+                                            <div class="wx-theme-row"><x-glyph name="sun" class="wx-ic" /><span class="wx-switch"></span><x-glyph name="moon" class="wx-ic" /></div>
+                                        </div>
+                                    </div>
+                                </div></div>
+                            </div>
+                        </article>
                     </div>
                 </div>
-                <footer class="border-t border-white/15">
-                    <div class="mx-auto flex w-full max-w-6xl flex-col gap-3 px-6 py-6 text-sm text-white/80 sm:flex-row sm:items-center sm:justify-between">
-                        <span class="inline-flex items-center gap-2.5 font-semibold text-white"><x-application-logo class="h-7 w-7" aria-hidden="true" />{{ config('app.name') }}</span>
-                        <nav class="-ms-3 flex gap-2" aria-label="Footer">
-                            <a href="{{ route('login') }}" class="inline-flex min-h-[44px] items-center rounded-lg px-3 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white">Log in</a>
-                            <a href="{{ route('register') }}" class="inline-flex min-h-[44px] items-center rounded-lg px-3 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white">Create your account</a>
-                        </nav>
+            </section>
+
+            {{-- 5. Statement. Moment: liquid-type on the headline. --}}
+            <section class="section ground-surface" id="free" aria-labelledby="free-h">
+                <div class="wrap">
+                    <div class="grid">
+                        <div class="span-6" data-moment="liquid-type" data-moment-opts='{"strength": 1}'>
+                            <h2 id="free-h" class="wx-big mo-lt__type">Free for families in India.</h2>
+                            <p class="wx-lede">Start with your own list. Add your family when you are ready.</p>
+                        </div>
+                        <ul class="wx-facts span-6 start-7">
+                            <li>Categories<span>91 for spending, 18 for income</span></li>
+                            <li>Reports<span>Week to all time</span></li>
+                            <li>Safety<span>PIN lock, data export, daily backups</span></li>
+                            <li>Phone<span>Installs as an app</span></li>
+                        </ul>
                     </div>
-                </footer>
+                </div>
             </section>
         </main>
+
+        <footer class="footer closing footer--statement" id="contact" aria-labelledby="close-h">
+            <div class="wrap">
+                <div class="closing__cta close--word">
+                    <div class="section-head--split">
+                        <div><h2 id="close-h">Start with your own budget.</h2><p class="t-lead">Free to use. Bring your history with a Moneyview CSV.</p></div>
+                        <a class="btn btn--primary" href="{{ route('register') }}">Create your account<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+                    </div>
+                    <p class="close__word" aria-hidden="true">{{ $name }}</p>
+                </div>
+                <div class="closing__links">
+                    <div class="grid">
+                        <div class="span-6 stack-4">
+                            <a class="nav__logo" href="#top">{{ $name }}</a>
+                            <p class="footer__lede">An expense tracker and family budget for India.</p>
+                        </div>
+                        <div class="span-3 start-7 footer__col"><h3>Product</h3><ul><li><a href="#lists">Lists</a></li><li><a href="#features">Features</a></li><li><a href="#import">Import</a></li><li><a href="#install">Install</a></li></ul></div>
+                        <div class="span-3 start-10 footer__col"><h3>Account</h3><ul><li><a href="{{ route('login') }}">Log in</a></li><li><a href="{{ route('register') }}">Create your account</a></li></ul></div>
+                    </div>
+                    <div class="footer__legal">
+                        <span>&copy; {{ date('Y') }} {{ $name }}</span>
+                        <span class="wx-visits">{{ \App\Support\SiteStat::group($visits) }} {{ $plural }}</span>
+                        <span>
+                            @if ($linkedin)
+                                Built by <a class="link" href="{{ $linkedin }}" target="_blank" rel="noopener">Brijesh Chaturvedi</a>
+                            @else
+                                Built by Brijesh Chaturvedi
+                            @endif
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+        <script src="{{ $asset('welcome/welcome.js') }}" defer></script>
+        <script type="module" src="{{ $asset('taste/system.js') }}"></script>
+        <script type="module" src="{{ $asset('taste/motion/motion.js') }}"></script>
+        <script type="module" src="{{ $asset('taste/layout/layout.js') }}"></script>
     </body>
 </html>

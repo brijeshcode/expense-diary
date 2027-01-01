@@ -15,6 +15,8 @@ return [
 
     'name' => env('APP_NAME', 'Expense Diary'),
 
+    'developer_linkedin' => env('DEVELOPER_LINKEDIN_URL'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment
