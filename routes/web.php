@@ -59,12 +59,13 @@ Route::middleware(['auth', 'pin'])->prefix('settings')->name('settings.')->contr
     Route::patch('/pin/timeout', 'timeout')->name('pin.timeout');
     Route::delete('/pin', 'disable')->name('pin.disable');
     Route::patch('/accounts', 'accounts')->name('accounts');
+    Route::patch('/modules', 'modules')->name('modules');
     Route::patch('/home', 'home')->name('home');
     Route::get('/export', 'export')->middleware('throttle:5,1')->name('export');
 });
 
 Route::middleware(['auth', 'pin'])->group(function () {
-    Route::resource('accounts', AccountController::class)->except('show')->middleware('accounts');
+    Route::resource('accounts', AccountController::class)->except('show')->middleware('module:accounts');
     Route::patch('/categories/{category}/quick', [CategoryController::class, 'toggleQuick'])->name('categories.quick');
     Route::resource('categories', CategoryController::class)->except('show');
     Route::get('/transactions/suggestions', [TransactionController::class, 'suggestions'])->middleware('throttle:120,1')->name('transactions.suggestions');
@@ -77,10 +78,14 @@ Route::middleware(['auth', 'pin'])->group(function () {
     Route::get('/budgets', [BudgetController::class, 'index'])->name('budgets.index');
     Route::put('/budgets', [BudgetController::class, 'saveOverall'])->name('budgets.overall');
     Route::put('/budgets/category', [BudgetController::class, 'saveCategory'])->name('budgets.category');
-    Route::resource('bills', BillController::class)->except('show');
-    Route::post('/bills/{bill}/pay', [BillController::class, 'pay'])->name('bills.pay');
-    Route::resource('goals', GoalController::class);
-    Route::post('/goals/{goal}/contributions', [GoalController::class, 'contribute'])->name('goals.contribute');
+    Route::middleware('module:bills')->group(function () {
+        Route::resource('bills', BillController::class)->except('show');
+        Route::post('/bills/{bill}/pay', [BillController::class, 'pay'])->name('bills.pay');
+    });
+    Route::middleware('module:goals')->group(function () {
+        Route::resource('goals', GoalController::class);
+        Route::post('/goals/{goal}/contributions', [GoalController::class, 'contribute'])->name('goals.contribute');
+    });
     Route::controller(ImportController::class)->prefix('import')->name('import.')->group(function () {
         Route::get('/', 'create')->name('create');
         Route::post('/', 'upload')->middleware('throttle:20,1')->name('upload');
