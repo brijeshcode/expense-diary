@@ -4,6 +4,7 @@
     $listRoute = $isFamily ? 'transactions.family' : 'transactions.index';
     $m = $month->format('Y-m');
     $keep = $barsRange === '6' ? [] : ['bars' => $barsRange];
+    $bars = collect($series)->map(fn ($p) => $p + ['href' => route($dash, $keep + $p['period']->query())])->all();
     $swipeTo = route($isFamily ? 'dashboard' : 'family.dashboard', ['month' => $m] + $keep);
 @endphp
 <x-app-layout wide>
@@ -19,7 +20,7 @@
         </div>
     </x-slot>
 
-    <div @if ($hasHousehold) x-data="{ ...swipe(() => go(@js($isFamily ? null : $swipeTo)), () => go(@js($isFamily ? $swipeTo : null))), go(u) { if (u && innerWidth < 1024) location.href = u } }" @touchstart.passive="swStart" @touchend="swEnd" @endif>
+    <div class="space-y-3" @if ($hasHousehold) x-data="{ ...swipe(() => go(@js($isFamily ? null : $swipeTo)), () => go(@js($isFamily ? $swipeTo : null))), go(u) { if (u && innerWidth < 1024) location.href = u } }" @touchstart.passive="swStart" @touchend="swEnd" @endif>
     <x-month-switcher :month="$month" :route="$dash" :params="$keep" />
 
     {{-- Mobile: one column ordered by order-N. lg+: two columns (the wrappers stop being display: contents). --}}
@@ -54,7 +55,7 @@
         </div>
         <div x-show="slide === 1" x-cloak class="lg:!hidden">
             <p class="mb-2 text-sm font-medium text-gray-700">Spend trend</p>
-            <x-month-bars :series="$series" :range="$barsRange" />
+            <x-month-bars :series="$bars" :range="$barsRange" :budget="$budget" />
         </div>
         <div class="mt-3 flex justify-center gap-2 lg:hidden">
             @foreach ([0, 1] as $i)
@@ -82,7 +83,7 @@
         <div><p class="text-xs text-gray-500">Spend</p><x-money :amount="$spent" type="expense" count /></div>
     </div>
 
-    <x-card title="Spend trend" class="hidden lg:block"><x-month-bars :series="$series" :range="$barsRange" /></x-card>
+    <x-card title="Spend trend" class="hidden lg:block"><x-month-bars :series="$bars" :range="$barsRange" :budget="$budget" /></x-card>
 
     <x-card class="order-6 lg:order-none">
         <h3 class="mb-2 text-lg font-medium text-gray-900">Latest Transactions</h3>
