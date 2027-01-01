@@ -26,7 +26,7 @@ class ListTransactions
         $query = $this->query($user, $scope, $period, $filters);
         $totals = (clone $query)->selectRaw('type, sum(amount) as total')->groupBy('type')->pluck('total', 'type');
 
-        $page = $query->with(['category', 'account', 'toAccount', 'creator'])
+        $page = (clone $query)->with(['category', 'account', 'toAccount', 'creator'])
             ->orderByDesc('date')->orderByDesc('id')->simplePaginate(self::PER_PAGE)->withQueryString();
 
         return [
