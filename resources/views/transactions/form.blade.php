@@ -28,7 +28,12 @@
             @csrf
             @if ($isEdit) @method('PUT') @endif
 
-            <x-segmented name="type" model="type" :options="array_filter(['expense' => 'Expense', 'income' => 'Income', 'transfer' => 'Transfer'], fn ($k) => ($k !== 'income' || auth()->user()->income_enabled) && ($k !== 'transfer' || $useAccounts), ARRAY_FILTER_USE_KEY)" :disabled="$canTransfer ? [] : ['transfer']" />
+            @php $types = array_filter(['expense' => 'Expense', 'income' => 'Income', 'transfer' => 'Transfer'], fn ($k) => ($k !== 'income' || auth()->user()->income_enabled) && ($k !== 'transfer' || $useAccounts), ARRAY_FILTER_USE_KEY); @endphp
+            @if (count($types) > 1)
+                <x-segmented name="type" model="type" :options="$types" :disabled="$canTransfer ? [] : ['transfer']" />
+            @else
+                <input type="hidden" name="type" value="expense">
+            @endif
             @if ($useAccounts && ! $canTransfer)<p class="-mt-2 text-xs text-gray-500">Add two accounts to transfer</p>@endif
 
             <div>
