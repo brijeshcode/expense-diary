@@ -7,6 +7,15 @@
         <div class="rounded-md bg-green-50 px-4 py-2 text-sm text-green-700 sm:rounded-lg">{{ session('status') }}</div>
     @endif
 
+    <x-card :title="__('Appearance')">
+        <x-input-label for="theme" :value="__('Theme')" />
+        <x-select-input id="theme" class="mt-1" x-data x-init="$el.value = getTheme()" onchange="setTheme(this.value, this)">
+            <option value="light">{{ __('Light') }}</option>
+            <option value="dark">{{ __('Dark') }}</option>
+            <option value="system">{{ __('System') }}</option>
+        </x-select-input>
+    </x-card>
+
     <div class="space-y-4 bg-white p-4 shadow sm:rounded-lg sm:p-6">
         <h3 class="text-lg font-medium text-gray-900">{{ __('PIN lock') }}</h3>
         <p class="text-sm text-gray-600">{{ __('Ask for a 4-digit PIN when you reopen the app after a while.') }}</p>

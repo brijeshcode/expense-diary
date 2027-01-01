@@ -6,7 +6,7 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         <style>@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}.shake{animation:shake .4s}</style>
     </head>
-    <body class="bg-gray-900 font-sans text-white antialiased">
+    <body class="dark font-sans text-white antialiased">
         <main x-data="pinPad(@js($errors->has('pin')))" @keydown.window="key($event.key)"
             class="mx-auto flex min-h-screen w-full max-w-sm flex-col items-center justify-center px-6 py-8">
             <h1 class="text-xl font-semibold">{{ __('Enter your PIN') }}</h1>

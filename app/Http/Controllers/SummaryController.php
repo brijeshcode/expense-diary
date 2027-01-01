@@ -14,11 +14,12 @@ class SummaryController extends Controller
     public function index(Request $request, BuildSummary $summary): View|RedirectResponse
     {
         $scope = $request->query('scope') === 'family' ? 'family' : 'personal';
-        if ($scope === 'family' && ! $request->user()->household()) {
+        $inHousehold = (bool) $request->user()->household();
+        if ($scope === 'family' && ! $inHousehold) {
             return redirect()->route('household.index');
         }
         $period = Period::fromQuery($request->query());
 
-        return view('summary.index', $summary->handle($request->user(), $scope, $period) + ['scope' => $scope, 'period' => $period]);
+        return view('summary.index', $summary->handle($request->user(), $scope, $period) + ['scope' => $scope, 'period' => $period, 'inHousehold' => $inHousehold]);
     }
 }
