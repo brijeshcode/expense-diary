@@ -1,0 +1,4 @@
+Date,Amount,Type,Category,Account,Description,Note
+05/01/2024,"1,23,456.50",Expense,Food & Dining,HDFC,"Lunch, with team",first
+06/01/2024,₹500,Income,Salary,HDFC,Bonus,
+07/01/2024,200,Transfer,,HDFC,Move,

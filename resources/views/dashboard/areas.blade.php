@@ -1,0 +1,19 @@
+@php $isFamily = $scope === 'family'; @endphp
+<x-app-layout>
+    <x-slot name="header">
+        <div class="flex items-center justify-between">
+            <h2 class="font-semibold text-xl text-gray-800">Top Spend Areas</h2>
+            <a href="{{ route($isFamily ? 'family.dashboard' : 'dashboard', ['month' => $month->format('Y-m')]) }}" class="text-sm font-medium text-brand-600">Back</a>
+        </div>
+    </x-slot>
+    <x-month-switcher :month="$month" route="dashboard.areas" :params="['scope' => $scope]" />
+    <x-card>
+        <div class="divide-y">
+            @forelse ($areas as $area)
+                <x-area-row :area="$area" :params="['month' => $month->format('Y-m')]" />
+            @empty
+                <p class="py-4 text-center text-sm text-gray-500">No spending this month.</p>
+            @endforelse
+        </div>
+    </x-card>
+</x-app-layout>

@@ -1,0 +1,6 @@
+Date	Type	SubType	Txn Type	Payment Type	Merchant/Receiver/Sender	Category	Bank Name	Account Id	Account Type	Credit	Debit	Balance	Outstanding	Available Limit	Notes
+2026/Mar/05 10:15:00	debit-transaction	expense	cash-spend	cash	Bus pass 🚌	Bus Fare	Cash Spend	cash	cash	0.0	120.0	0.0	0.0	0.0	null
+2026/Mar/06 09:20:00	debit-transaction	expense	cash-spend	cash	Newspaper bill	Newspaper	Cash Spend	cash	cash	0.0	45.0	0.0	0.0	0.0	
+2026/Mar/06 09:45:30	debit-transaction	expense	regular	null	Mobile recharge	Mobile	Demo Bank	DEMO-x1234	bank	0.0	299.0	0.0	0.0	0.0	
+2026/Mar/07 07:01:57	debit-transaction	expense	cash-spend	cash	Bedsheet set	Household	Cash Spend	cash	cash	0.0	850.0	0.0	0.0	0.0	
+2026/Mar/07 07:03:14	debit-transaction	expense	cash-spend	cash	Paneer 200g	Food & Drinks	Cash Spend	cash	cash	0.0	95.5	0.0	0.0	0.0	null
