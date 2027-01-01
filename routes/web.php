@@ -8,7 +8,9 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GoalController;
 use App\Http\Controllers\HouseholdController;
 use App\Http\Controllers\ImportController;
+use App\Http\Controllers\PinController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SummaryController;
 use App\Http\Controllers\TransactionController;
 use Illuminate\Support\Facades\Route;
@@ -17,9 +19,9 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/dashboard', [DashboardController::class, 'personal'])->middleware(['auth', 'verified'])->name('dashboard');
+Route::get('/dashboard', [DashboardController::class, 'personal'])->middleware(['auth', 'pin', 'verified'])->name('dashboard');
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'pin'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
@@ -27,7 +29,21 @@ Route::middleware('auth')->group(function () {
 
 require __DIR__.'/auth.php';
 
-Route::middleware('auth')->group(function () {
+Route::middleware('auth')->controller(PinController::class)->group(function () {
+    Route::get('/pin', 'show')->name('pin.show');
+    Route::post('/pin', 'unlock')->middleware('throttle:30,1')->name('pin.unlock');
+    Route::post('/pin/forgot', 'forgot')->name('pin.forgot');
+});
+
+Route::middleware(['auth', 'pin'])->prefix('settings')->name('settings.')->controller(SettingsController::class)->group(function () {
+    Route::get('/', 'show')->name('show');
+    Route::post('/pin', 'enable')->name('pin.enable');
+    Route::put('/pin', 'change')->name('pin.change');
+    Route::patch('/pin/timeout', 'timeout')->name('pin.timeout');
+    Route::delete('/pin', 'disable')->name('pin.disable');
+});
+
+Route::middleware(['auth', 'pin'])->group(function () {
     Route::resource('accounts', AccountController::class)->except('show');
     Route::patch('/categories/{category}/quick', [CategoryController::class, 'toggleQuick'])->name('categories.quick');
     Route::resource('categories', CategoryController::class)->except('show');
@@ -60,7 +76,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/family/transactions', [TransactionController::class, 'family'])->name('transactions.family');
 });
 
-Route::middleware('auth')->prefix('family')->name('household.')->controller(HouseholdController::class)->group(function () {
+Route::middleware(['auth', 'pin'])->prefix('family')->name('household.')->controller(HouseholdController::class)->group(function () {
     Route::get('/', 'index')->name('index');
     Route::post('/', 'store')->name('store');
     Route::post('/join', 'join')->name('join');
