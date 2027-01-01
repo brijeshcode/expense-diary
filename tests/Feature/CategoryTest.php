@@ -2,6 +2,7 @@
 
 use App\Actions\Category\SeedDefaultCategories;
 use App\Models\Category;
+use App\Models\Household;
 use App\Models\Transaction;
 use App\Models\User;
 
@@ -30,6 +31,28 @@ it('only uses icons and colours from the fixed lists', function () {
     foreach (SeedDefaultCategories::INCOME as [, , $color]) {
         expect(config('money.colors'))->toContain($color);
     }
+});
+
+it('gives personal and family defaults the same name to colour map', function () {
+    $user = User::factory()->create();
+    $household = Household::factory()->create();
+    (new SeedDefaultCategories)->handle($user);
+    (new SeedDefaultCategories)->handle($household);
+
+    $map = fn ($rows) => $rows->mapWithKeys(fn ($c) => [$c->name => $c->color])->sortKeys()->all();
+    $personal = $map(Category::where('user_id', $user->id)->where('type', 'expense')->get());
+    $family = $map(Category::where('household_id', $household->id)->where('type', 'expense')->get());
+
+    expect($personal)->toHaveCount(85)->toBe($family);
+});
+
+it('seeds the same colours regardless of palette size', function () {
+    $user = User::factory()->create();
+    config(['money.colors' => array_slice(config('money.colors'), 0, 5)]);
+    (new SeedDefaultCategories)->handle($user);
+
+    $seeded = Category::where('user_id', $user->id)->where('type', 'expense')->orderBy('id')->pluck('color')->all();
+    expect($seeded)->toBe(array_column(SeedDefaultCategories::EXPENSE, 2));
 });
 
 it('renders every default and curated icon', function () {
