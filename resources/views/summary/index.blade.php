@@ -43,10 +43,10 @@
 
         <x-period-switcher :period="$period" route="summary" :params="$keep" />
 
-        <div class="grid grid-cols-3 divide-x bg-white py-3 text-center shadow-sm sm:rounded-lg">
-            <div><p class="text-xs text-gray-500">Income</p><x-money :amount="$income" type="income" /></div>
+        <div class="grid {{ auth()->user()->income_enabled ? 'grid-cols-3' : 'grid-cols-1' }} divide-x bg-white py-3 text-center shadow-sm sm:rounded-lg">
+            @if (auth()->user()->income_enabled)<div><p class="text-xs text-gray-500">Income</p><x-money :amount="$income" type="income" /></div>@endif
             <div><p class="text-xs text-gray-500">Expense</p><x-money :amount="$spent" type="expense" /></div>
-            <div><p class="text-xs text-gray-500">Balance</p><x-money :amount="$income - $spent" /></div>
+            @if (auth()->user()->income_enabled)<div><p class="text-xs text-gray-500">Balance</p><x-money :amount="$income - $spent" /></div>@endif
         </div>
         @if ($period->kind === 'all')
             <p class="px-4 text-center text-sm text-gray-500 sm:px-0">{{ number_format($count) }} {{ Str::plural('transaction', $count) }}@if ($since) · Since {{ $since->format('M Y') }}@endif</p>

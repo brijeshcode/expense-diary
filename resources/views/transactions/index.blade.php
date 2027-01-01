@@ -19,10 +19,10 @@
     <div x-data="{ filters: {{ ($filterCount || $isRange) ? 'true' : 'false' }} }" class="space-y-3">
         <x-period-switcher :period="$period" :route="$listRoute" :params="$keep" />
 
-        <div class="grid grid-cols-3 divide-x bg-white py-3 text-center shadow-sm sm:rounded-lg">
-            <div><p class="text-xs text-gray-500">Income</p><x-money :amount="$income" type="income" /></div>
+        <div class="grid {{ auth()->user()->income_enabled ? 'grid-cols-3' : 'grid-cols-1' }} divide-x bg-white py-3 text-center shadow-sm sm:rounded-lg">
+            @if (auth()->user()->income_enabled)<div><p class="text-xs text-gray-500">Income</p><x-money :amount="$income" type="income" /></div>@endif
             <div><p class="text-xs text-gray-500">Expense</p><x-money :amount="$expense" type="expense" /></div>
-            <div><p class="text-xs text-gray-500">Balance</p><x-money :amount="$income - $expense" /></div>
+            @if (auth()->user()->income_enabled)<div><p class="text-xs text-gray-500">Balance</p><x-money :amount="$income - $expense" /></div>@endif
         </div>
 
         <div class="flex justify-end gap-2 px-4 sm:px-0">
@@ -44,7 +44,7 @@
                         <x-input-label for="f-type" value="Type" />
                         <x-select-input id="f-type" name="type">
                             <option value="">All</option>
-                            @foreach ((auth()->user()->accounts_enabled ? ['expense', 'income', 'transfer'] : ['expense', 'income']) as $type)<option value="{{ $type }}" @selected(($filters['type'] ?? null) === $type)>{{ ucfirst($type) }}</option>@endforeach
+                            @foreach (array_filter(['expense', 'income', 'transfer'], fn ($k) => ($k !== 'income' || auth()->user()->income_enabled) && ($k !== 'transfer' || auth()->user()->accounts_enabled)) as $type)<option value="{{ $type }}" @selected(($filters['type'] ?? null) === $type)>{{ ucfirst($type) }}</option>@endforeach
                         </x-select-input>
                     </div>
                     @if (auth()->user()->accounts_enabled)

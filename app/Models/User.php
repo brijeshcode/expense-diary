@@ -19,7 +19,7 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    protected $attributes = ['accounts_enabled' => true, 'home_scope' => 'personal'];
+    protected $attributes = ['accounts_enabled' => true, 'income_enabled' => true, 'bills_enabled' => true, 'goals_enabled' => true, 'home_scope' => 'personal'];
 
     public function households(): BelongsToMany
     {
@@ -75,6 +75,9 @@ class User extends Authenticatable
             'password' => 'hashed',
             'monthly_budget' => 'integer',
             'accounts_enabled' => 'boolean',
+            'income_enabled' => 'boolean',
+            'bills_enabled' => 'boolean',
+            'goals_enabled' => 'boolean',
         ];
     }
 }

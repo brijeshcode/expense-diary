@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Middleware\EnsureAccountsEnabled;
+use App\Http\Middleware\EnsureModuleEnabled;
 use App\Http\Middleware\EnsurePinUnlocked;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
@@ -16,7 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->appendToGroup('web', SecurityHeaders::class);
-        $middleware->alias(['pin' => EnsurePinUnlocked::class, 'accounts' => EnsureAccountsEnabled::class]);
+        $middleware->alias(['pin' => EnsurePinUnlocked::class, 'module' => EnsureModuleEnabled::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

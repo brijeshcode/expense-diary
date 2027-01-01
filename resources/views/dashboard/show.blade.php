@@ -13,7 +13,7 @@
             <div class="flex gap-4 text-sm font-medium text-brand-600">
                 <a href="{{ route('summary', ['scope' => $scope]) }}">Summary</a>
                 <a href="{{ route('budgets.index', ['scope' => $scope]) }}">Budgets</a>
-                <a href="{{ route('goals.index', ['scope' => $scope]) }}">Goals</a>
+                @if (auth()->user()->goals_enabled)<a href="{{ route('goals.index', ['scope' => $scope]) }}">Goals</a>@endif
                 @if ($isFamily)<a href="{{ route('household.index') }}">Manage group</a>@endif
             </div>
         </div>
@@ -63,14 +63,15 @@
         </div>
     </x-card>
 
-    <div class="order-2 grid grid-cols-3 divide-x bg-white py-3 text-center shadow-sm sm:rounded-lg lg:order-none">
+    <div class="order-2 grid {{ auth()->user()->bills_enabled ? 'grid-cols-3' : 'grid-cols-2' }} divide-x bg-white py-3 text-center shadow-sm sm:rounded-lg lg:order-none">
         @if ($isFamily)
             <div><p class="text-xs text-gray-500">Members' spend</p><a href="#members" class="font-semibold text-brand-600">{{ count($members) }} {{ Str::plural('member', count($members)) }}</a></div>
         @elseif (auth()->user()->accounts_enabled)
             <div><p class="text-xs text-gray-500">Account Balance</p><x-money :amount="$balance" count /></div>
-        @else
+        @elseif (auth()->user()->income_enabled)
             <div><p class="text-xs text-gray-500">Income this month</p><x-money :amount="$income" type="income" count /></div>
         @endif
+        @if (auth()->user()->bills_enabled)
         <a href="{{ route('bills.index', ['scope' => $scope]) }}" class="block">
             <p class="text-xs text-gray-500">Bills Due @if ($billsDue['overdue'])<span class="inline-block h-2 w-2 rounded-full bg-red-500" title="Overdue"></span>@endif</p>
             @if ($billsDue['count'])
@@ -79,6 +80,7 @@
                 <span class="font-semibold text-gray-400">None</span>
             @endif
         </a>
+        @endif
         <div><p class="text-xs text-gray-500">Spend</p><x-money :amount="$spent" type="expense" count /></div>
     </div>
 
@@ -111,7 +113,7 @@
         </x-card>
     @endif
 
-    @if ($topGoals->isNotEmpty())
+    @if (auth()->user()->goals_enabled && $topGoals->isNotEmpty())
         <x-card class="order-5 lg:order-none">
             <div class="mb-1 flex items-center justify-between">
                 <h3 class="text-lg font-medium text-gray-900">Goals</h3>
@@ -156,7 +158,7 @@
             </ul>
         </x-card>
     @endif
-    @if ($upcomingBills->isNotEmpty())
+    @if (auth()->user()->bills_enabled && $upcomingBills->isNotEmpty())
     <x-card class="order-9 lg:order-none">
         <div class="mb-2 flex items-center justify-between">
             <h3 class="text-lg font-medium text-gray-900">Upcoming bills</h3>

@@ -66,6 +66,15 @@ class SettingsController extends Controller
         return back()->with('status', __('Account tracking saved.'));
     }
 
+    public function modules(Request $request): RedirectResponse
+    {
+        $keys = ['income_enabled', 'bills_enabled', 'goals_enabled'];
+        $request->validate(array_fill_keys($keys, ['sometimes', 'boolean']));
+        $request->user()->forceFill(array_map(fn ($v) => (bool) $v, $request->only($keys)))->save();
+
+        return back()->with('status', __('Modules saved.'));
+    }
+
     public function home(Request $request): RedirectResponse
     {
         $data = $request->validate(['home_scope' => ['required', Rule::in($request->user()->household() ? ['personal', 'family'] : ['personal'])]]);

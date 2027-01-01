@@ -31,6 +31,9 @@ class SaveTransaction
         if (! $user->accounts_enabled && $type === TransactionType::Transfer) {
             $this->fail('type', 'Transfers need accounts. Enable accounts in Settings.');
         }
+        if (! $user->income_enabled && $type === TransactionType::Income) {
+            $this->fail('type', 'Income is turned off. Enable it in Settings.');
+        }
         $accountId = $user->accounts_enabled ? ($data['account_id'] ?? null) : $transaction?->account_id;
         if ($user->accounts_enabled && $type === TransactionType::Transfer && ! $accountId) {
             $this->fail('account_id', 'Choose one of your own accounts.');

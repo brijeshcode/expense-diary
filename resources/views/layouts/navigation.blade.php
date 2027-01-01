@@ -46,8 +46,8 @@
                     <x-slot name="content">
                         <x-nav-label>{{ __('Money') }}</x-nav-label>
                         @if (Auth::user()->accounts_enabled)<x-dropdown-link :href="route('accounts.index')">{{ __('Accounts') }}</x-dropdown-link>@endif
-                        <x-dropdown-link :href="route('bills.index')">{{ __('Bills') }}</x-dropdown-link>
-                        <x-dropdown-link :href="route('goals.index')">{{ __('Goals') }}</x-dropdown-link>
+                        @if (Auth::user()->bills_enabled)<x-dropdown-link :href="route('bills.index')">{{ __('Bills') }}</x-dropdown-link>@endif
+                        @if (Auth::user()->goals_enabled)<x-dropdown-link :href="route('goals.index')">{{ __('Goals') }}</x-dropdown-link>@endif
                         <x-dropdown-link :href="route('budgets.index')">{{ __('Budgets') }}</x-dropdown-link>
                         <div class="my-1 border-t border-gray-100"></div>
                         <x-nav-label>{{ __('App') }}</x-nav-label>
@@ -95,8 +95,8 @@
         <div class="border-t-2 border-gray-200 bg-gray-50 pb-2">
             <x-nav-label class="pt-3">{{ __('Money') }}</x-nav-label>
             @if (Auth::user()->accounts_enabled)<x-responsive-nav-link class="!text-sm gap-3" :href="route('accounts.index')" :active="request()->routeIs('accounts.*')">@svg('lucide-landmark', 'h-4 w-4') {{ __('Accounts') }}</x-responsive-nav-link>@endif
-            <x-responsive-nav-link class="!text-sm gap-3" :href="route('bills.index')" :active="request()->routeIs('bills.*')">@svg('lucide-receipt', 'h-4 w-4') {{ __('Bills') }}</x-responsive-nav-link>
-            <x-responsive-nav-link class="!text-sm gap-3" :href="route('goals.index')" :active="request()->routeIs('goals.*')">@svg('lucide-target', 'h-4 w-4') {{ __('Goals') }}</x-responsive-nav-link>
+            @if (Auth::user()->bills_enabled)<x-responsive-nav-link class="!text-sm gap-3" :href="route('bills.index')" :active="request()->routeIs('bills.*')">@svg('lucide-receipt', 'h-4 w-4') {{ __('Bills') }}</x-responsive-nav-link>@endif
+            @if (Auth::user()->goals_enabled)<x-responsive-nav-link class="!text-sm gap-3" :href="route('goals.index')" :active="request()->routeIs('goals.*')">@svg('lucide-target', 'h-4 w-4') {{ __('Goals') }}</x-responsive-nav-link>@endif
             <x-responsive-nav-link class="!text-sm gap-3" :href="route('budgets.index')" :active="request()->routeIs('budgets.*')">@svg('lucide-piggy-bank', 'h-4 w-4') {{ __('Budgets') }}</x-responsive-nav-link>
             <x-nav-label class="mt-2 border-t border-gray-200 pt-3">{{ __('App') }}</x-nav-label>
             <x-responsive-nav-link class="!text-sm gap-3" :href="route('import.create')" :active="request()->routeIs('import.*')">@svg('lucide-upload', 'h-4 w-4') {{ __('Import') }}</x-responsive-nav-link>

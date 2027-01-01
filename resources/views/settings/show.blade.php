@@ -25,6 +25,20 @@
         <p class="mt-2 text-xs text-gray-500">{{ __('Turning this off only hides accounts. Nothing is deleted.') }}</p>
     </x-card>
 
+    <x-card :title="__('Modules')">
+        <form method="POST" action="{{ route('settings.modules') }}" class="space-y-2">
+            @csrf @method('PATCH')
+            @foreach (['income' => 'Income', 'bills' => 'Bills', 'goals' => 'Goals'] as $key => $label)
+                <label class="flex items-center gap-2 text-sm text-gray-700">
+                    <input type="hidden" name="{{ $key }}_enabled" value="0">
+                    <input type="checkbox" name="{{ $key }}_enabled" value="1" class="rounded border-gray-300 text-brand-600" @checked(auth()->user()->{$key.'_enabled'}) onchange="this.form.submit()">
+                    {{ __($label) }}
+                </label>
+            @endforeach
+        </form>
+        <p class="mt-2 text-xs text-gray-500">{{ __('Turning a module off only hides it. Nothing is deleted.') }}</p>
+    </x-card>
+
     <x-card :title="__('Home page')">
         <form method="POST" action="{{ route('settings.home') }}">
             @csrf @method('PATCH')
