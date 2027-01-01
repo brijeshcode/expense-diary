@@ -44,7 +44,7 @@
                         <x-input-label for="f-type" value="Type" />
                         <x-select-input id="f-type" name="type">
                             <option value="">All</option>
-                            @foreach (['expense', 'income', 'transfer'] as $type)<option value="{{ $type }}" @selected(($filters['type'] ?? null) === $type)>{{ ucfirst($type) }}</option>@endforeach
+                            @foreach ((auth()->user()->accounts_enabled ? ['expense', 'income', 'transfer'] : ['expense', 'income']) as $type)<option value="{{ $type }}" @selected(($filters['type'] ?? null) === $type)>{{ ucfirst($type) }}</option>@endforeach
                         </x-select-input>
                     </div>
                     @if (auth()->user()->accounts_enabled)

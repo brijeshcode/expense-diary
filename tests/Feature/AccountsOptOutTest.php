@@ -56,6 +56,14 @@ it('rejects transfers when accounts are off', function () {
     expect(Transaction::count())->toBe(0);
 });
 
+it('hides the transfer type filter and ignores type=transfer when accounts are off', function () {
+    $u = noAccountsUser();
+    makeTxn(['created_by' => $u->id, 'category_id' => makeCategory($u)->id, 'type' => 'income', 'description' => 'Salary']);
+
+    $this->actingAs($u)->get('/transactions')->assertOk()->assertDontSee('value="transfer"', false);
+    $this->actingAs($u)->get('/transactions?type=transfer')->assertOk()->assertSee('Salary');
+});
+
 it('hides the account pickers, transfer tab, filter and balance card', function () {
     $u = noAccountsUser();
     makeAccount($u);
