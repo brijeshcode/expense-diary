@@ -33,11 +33,13 @@ class PinController extends Controller
         // Counted per session: a fresh session needs a password login.
         $request->session()->increment('pin_attempts');
 
-        if ($request->session()->get('pin_attempts') >= self::MAX_ATTEMPTS) {
+        $left = self::MAX_ATTEMPTS - $request->session()->get('pin_attempts');
+
+        if ($left <= 0) {
             return $this->logout($request, 'Too many attempts. Log in with your password.');
         }
 
-        return redirect()->route('pin.show')->withErrors(['pin' => __('Wrong PIN.')]);
+        return redirect()->route('pin.show')->withErrors(['pin' => trans_choice('Wrong PIN. :n try left.|Wrong PIN. :n tries left.', $left, ['n' => $left])]);
     }
 
     public function forgot(Request $request): RedirectResponse
