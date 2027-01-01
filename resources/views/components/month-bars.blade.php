@@ -1,8 +1,8 @@
 {{-- Plain HTML bars. $series = [['label' => str, 'total' => paise, 'href' => url|null], ...]; the last one is highlighted.
      $range = the current ?bars= value (6|12|24|all) to show the range selector, null to hide it. Many bars scroll sideways, starting at the latest. --}}
-@props(['series', 'range' => null])
+@props(['series', 'range' => null, 'budget' => null])
 @php
-    $max = max(1, collect($series)->max('total'));
+    $max = max(1, collect($series)->max('total'), (int) $budget);
     $last = count($series) - 1;
     $scroll = count($series) > 7;
 @endphp
@@ -17,7 +17,13 @@
         </div>
     @endif
     <div class="{{ $scroll ? 'overflow-x-auto pb-1' : '' }}" style="scrollbar-width: thin" x-data x-init="$nextTick(() => $el.scrollLeft = $el.scrollWidth)">
-        <div class="flex h-40 items-end {{ $scroll ? 'w-max gap-1' : 'gap-2' }}">
+        <div class="relative flex h-40 items-end {{ $scroll ? 'w-max gap-1' : 'gap-2' }}">
+            @if ($budget)
+                {{-- ponytail: 19px ≈ month label + gap under the bars; adjust if the label size changes. --}}
+                <div class="pointer-events-none absolute inset-x-0 border-t-2 border-dashed border-red-400" style="bottom: calc(19px + {{ intdiv($budget * 70, $max) }}%)">
+                    <span class="absolute -top-4 right-0 text-[10px] text-red-500">Budget {{ \App\Support\Money::whole($budget) }}</span>
+                </div>
+            @endif
             @foreach ($series as $i => $point)
                 @php $href = $point['href'] ?? null; @endphp
                 <{{ $href ? 'a' : 'div' }} @if ($href) href="{{ $href }}" @endif class="flex h-full flex-col items-center justify-end gap-1 {{ $scroll ? 'w-10 shrink-0' : 'min-w-0 flex-1' }}">

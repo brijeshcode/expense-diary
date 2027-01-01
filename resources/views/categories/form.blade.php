@@ -21,7 +21,7 @@
             </div>
             <x-input-error :messages="$errors->get('name')" />
 
-            <x-segmented name="type" model="type" :options="['expense' => 'Expense', 'income' => 'Income']" />
+            <x-segmented name="type" model="type" :options="(auth()->user()->income_enabled || $category->type->value === 'income') ? ['expense' => 'Expense', 'income' => 'Income'] : ['expense' => 'Expense']" />
             @unless ($isEdit)
                 @if ($hasHousehold)
                     <x-segmented name="scope" model="scope" :options="['personal' => 'Personal', 'family' => 'Family']" />

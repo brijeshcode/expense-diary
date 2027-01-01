@@ -46,7 +46,7 @@ window.setTheme = (theme, el) => {
 window.swipe = (onLeft, onRight) => ({
     sw: null,
     swStart(e) {
-        for (let el = e.target; el && el !== document.body; el = el.parentElement) {
+        for (let el = e.target; el && el !== e.currentTarget; el = el.parentElement) {
             if (el.hasAttribute('data-no-swipe') || (el.scrollWidth > el.clientWidth && /auto|scroll/.test(getComputedStyle(el).overflowX))) { this.sw = null; return; }
         }
         this.sw = [e.changedTouches[0].clientX, e.changedTouches[0].clientY];

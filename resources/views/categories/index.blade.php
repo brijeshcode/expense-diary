@@ -14,7 +14,7 @@
 
         <div class="mb-3 flex items-center gap-2">
             <div class="flex flex-1 gap-1 rounded-lg bg-gray-100 p-1 text-sm font-medium">
-                @foreach (['expense' => 'Expense', 'income' => 'Income'] as $key => $label)
+                @foreach (array_filter(['expense' => 'Expense', 'income' => 'Income'], fn ($k) => $k === 'expense' || auth()->user()->income_enabled, ARRAY_FILTER_USE_KEY) as $key => $label)
                     <button type="button" @click="type = '{{ $key }}'" :class="type === '{{ $key }}' ? 'bg-white text-brand-700 shadow' : 'text-gray-600'" class="flex-1 rounded-md px-3 py-1.5">{{ $label }}</button>
                 @endforeach
             </div>

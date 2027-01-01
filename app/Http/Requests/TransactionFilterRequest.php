@@ -35,6 +35,9 @@ class TransactionFilterRequest extends FormRequest
 
     public function period(): Period
     {
-        return Period::fromQuery($this->query());
+        // No period given = everything.
+        $given = array_intersect_key($this->query(), array_flip(['view', 'period', 'month', 'from', 'to']));
+
+        return $given ? Period::fromQuery($this->query()) : Period::all();
     }
 }

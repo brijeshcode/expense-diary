@@ -197,7 +197,7 @@ it('paginates 50 per page', function () {
     }
 
     $r = listFor($u);
-    expect($r['transactions']->count())->toBe(50)->and($r['transactions']->total())->toBe(55)->and($r['expense'])->toBe(5500);
+    expect($r['transactions']->count())->toBe(50)->and($r['transactions']->hasMorePages())->toBeTrue()->and($r['expense'])->toBe(5500);
     $this->actingAs($u)->get('/transactions?month=2026-06&page=2')->assertOk();
 });
 

@@ -4,6 +4,7 @@
     $listRoute = $isFamily ? 'transactions.family' : 'transactions.index';
     $m = $month->format('Y-m');
     $keep = $barsRange === '6' ? [] : ['bars' => $barsRange];
+    $bars = collect($series)->map(fn ($p) => $p + ['href' => route($dash, $keep + $p['period']->query())])->all();
     $swipeTo = route($isFamily ? 'dashboard' : 'family.dashboard', ['month' => $m] + $keep);
 @endphp
 <x-app-layout wide>
@@ -13,19 +14,19 @@
             <div class="flex gap-4 text-sm font-medium text-brand-600">
                 <a href="{{ route('summary', ['scope' => $scope]) }}">Summary</a>
                 <a href="{{ route('budgets.index', ['scope' => $scope]) }}">Budgets</a>
-                <a href="{{ route('goals.index', ['scope' => $scope]) }}">Goals</a>
+                @if (auth()->user()->goals_enabled)<a href="{{ route('goals.index', ['scope' => $scope]) }}">Goals</a>@endif
                 @if ($isFamily)<a href="{{ route('household.index') }}">Manage group</a>@endif
             </div>
         </div>
     </x-slot>
 
-    <div @if ($hasHousehold) x-data="{ ...swipe(() => go(@js($isFamily ? null : $swipeTo)), () => go(@js($isFamily ? $swipeTo : null))), go(u) { if (u && innerWidth < 1024) location.href = u } }" @touchstart.passive="swStart" @touchend="swEnd" @endif>
+    <div class="space-y-3" @if ($hasHousehold) x-data="{ ...swipe(() => go(@js($isFamily ? null : $swipeTo)), () => go(@js($isFamily ? $swipeTo : null))), go(u) { if (u && innerWidth < 1024) location.href = u } }" @touchstart.passive="swStart" @touchend="swEnd" @endif>
     <x-month-switcher :month="$month" :route="$dash" :params="$keep" />
 
     {{-- Mobile: one column ordered by order-N. lg+: two columns (the wrappers stop being display: contents). --}}
     <div class="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
     <div class="contents lg:flex lg:flex-col lg:gap-3">
-    <x-card x-data="{ slide: 0, ...swipe(() => slide = 1, () => slide = 0) }" data-no-swipe @touchstart.passive="swStart" @touchend="swEnd" class="order-1 lg:order-none">
+    <x-card x-data="{ slide: 0, ...swipe(() => slide = 1, () => slide = 0) }" data-no-swipe @touchstart.passive="swStart" @touchend="swEnd" class="order-1 touch-pan-y lg:order-none">
         <div x-show="slide === 0" class="flex items-center gap-4">
             <div class="relative">
                 <x-budget-ring :bp="$ringBp" :over="$over" :has-budget="$budget !== null" />
@@ -54,7 +55,7 @@
         </div>
         <div x-show="slide === 1" x-cloak class="lg:!hidden">
             <p class="mb-2 text-sm font-medium text-gray-700">Spend trend</p>
-            <x-month-bars :series="$series" :range="$barsRange" />
+            <x-month-bars :series="$bars" :range="$barsRange" :budget="$budget" />
         </div>
         <div class="mt-3 flex justify-center gap-2 lg:hidden">
             @foreach ([0, 1] as $i)
@@ -63,14 +64,15 @@
         </div>
     </x-card>
 
-    <div class="order-2 grid grid-cols-3 divide-x bg-white py-3 text-center shadow-sm sm:rounded-lg lg:order-none">
+    <div class="order-2 grid {{ auth()->user()->bills_enabled ? 'grid-cols-3' : 'grid-cols-2' }} divide-x bg-white py-3 text-center shadow-sm sm:rounded-lg lg:order-none">
         @if ($isFamily)
             <div><p class="text-xs text-gray-500">Members' spend</p><a href="#members" class="font-semibold text-brand-600">{{ count($members) }} {{ Str::plural('member', count($members)) }}</a></div>
         @elseif (auth()->user()->accounts_enabled)
             <div><p class="text-xs text-gray-500">Account Balance</p><x-money :amount="$balance" count /></div>
-        @else
+        @elseif (auth()->user()->income_enabled)
             <div><p class="text-xs text-gray-500">Income this month</p><x-money :amount="$income" type="income" count /></div>
         @endif
+        @if (auth()->user()->bills_enabled)
         <a href="{{ route('bills.index', ['scope' => $scope]) }}" class="block">
             <p class="text-xs text-gray-500">Bills Due @if ($billsDue['overdue'])<span class="inline-block h-2 w-2 rounded-full bg-red-500" title="Overdue"></span>@endif</p>
             @if ($billsDue['count'])
@@ -79,10 +81,11 @@
                 <span class="font-semibold text-gray-400">None</span>
             @endif
         </a>
+        @endif
         <div><p class="text-xs text-gray-500">Spend</p><x-money :amount="$spent" type="expense" count /></div>
     </div>
 
-    <x-card title="Spend trend" class="hidden lg:block"><x-month-bars :series="$series" :range="$barsRange" /></x-card>
+    <x-card title="Spend trend" class="hidden lg:block"><x-month-bars :series="$bars" :range="$barsRange" :budget="$budget" /></x-card>
 
     <x-card class="order-6 lg:order-none">
         <h3 class="mb-2 text-lg font-medium text-gray-900">Latest Transactions</h3>
@@ -93,7 +96,7 @@
                 <p class="px-4 py-4 text-center text-sm text-gray-500">No transactions this month.</p>
             @endforelse
         </div>
-        @if ($latest->isNotEmpty())<a href="{{ route($listRoute, ['month' => $m]) }}" class="mt-2 block text-center text-sm font-medium text-brand-600">See all</a>@endif
+        @if ($latest->isNotEmpty())<a href="{{ route($listRoute) }}" class="mt-2 block text-center text-sm font-medium text-brand-600">See all</a>@endif
     </x-card>
     </div>
     <div class="contents lg:flex lg:flex-col lg:gap-3">
@@ -111,7 +114,7 @@
         </x-card>
     @endif
 
-    @if ($topGoals->isNotEmpty())
+    @if (auth()->user()->goals_enabled && $topGoals->isNotEmpty())
         <x-card class="order-5 lg:order-none">
             <div class="mb-1 flex items-center justify-between">
                 <h3 class="text-lg font-medium text-gray-900">Goals</h3>
@@ -156,7 +159,7 @@
             </ul>
         </x-card>
     @endif
-    @if ($upcomingBills->isNotEmpty())
+    @if (auth()->user()->bills_enabled && $upcomingBills->isNotEmpty())
     <x-card class="order-9 lg:order-none">
         <div class="mb-2 flex items-center justify-between">
             <h3 class="text-lg font-medium text-gray-900">Upcoming bills</h3>
