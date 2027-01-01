@@ -7,7 +7,7 @@
         @if ($hasHousehold)
             <div class="mb-3 flex gap-1 rounded-lg bg-gray-100 p-1 text-sm font-medium">
                 @foreach (['personal' => 'Personal', 'family' => 'Family'] as $key => $label)
-                    <a href="{{ route('categories.index', ['scope' => $key]) }}" class="flex-1 rounded-md px-3 py-1.5 text-center {{ $scope === $key ? 'bg-white text-indigo-700 shadow' : 'text-gray-600' }}">{{ $label }}</a>
+                    <a href="{{ route('categories.index', ['scope' => $key]) }}" class="flex-1 rounded-md px-3 py-1.5 text-center {{ $scope === $key ? 'bg-white text-brand-700 shadow' : 'text-gray-600' }}">{{ $label }}</a>
                 @endforeach
             </div>
         @endif
@@ -15,7 +15,7 @@
         <div class="mb-3 flex items-center gap-2">
             <div class="flex flex-1 gap-1 rounded-lg bg-gray-100 p-1 text-sm font-medium">
                 @foreach (['expense' => 'Expense', 'income' => 'Income'] as $key => $label)
-                    <button type="button" @click="type = '{{ $key }}'" :class="type === '{{ $key }}' ? 'bg-white text-indigo-700 shadow' : 'text-gray-600'" class="flex-1 rounded-md px-3 py-1.5">{{ $label }}</button>
+                    <button type="button" @click="type = '{{ $key }}'" :class="type === '{{ $key }}' ? 'bg-white text-brand-700 shadow' : 'text-gray-600'" class="flex-1 rounded-md px-3 py-1.5">{{ $label }}</button>
                 @endforeach
             </div>
             <input type="search" x-model="q" placeholder="Search" aria-label="Search categories" class="w-32 rounded-md border-gray-300 px-2 py-1.5 text-sm sm:w-48">
@@ -37,6 +37,6 @@
             @endforeach
         </div>
 
-        <a :href="@js(route('categories.create', ['scope' => $scope])) + '&type=' + type" class="mt-4 inline-block text-sm font-medium text-indigo-600">+ Add category</a>
+        <a :href="@js(route('categories.create', ['scope' => $scope])) + '&type=' + type" class="mt-4 inline-block text-sm font-medium text-brand-600">+ Add category</a>
     </x-card>
 </x-app-layout>

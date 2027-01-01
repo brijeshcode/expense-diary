@@ -7,7 +7,7 @@
     <x-slot name="header">
         <div class="flex items-center justify-between">
             <h2 class="flex items-center gap-2 font-semibold text-xl text-gray-800"><x-icon-badge :icon="$category->icon" :color="$category->color" size="sm" />{{ $category->name }}</h2>
-            <a href="{{ $period->kind === 'month' ? route($isFamily ? 'family.dashboard' : 'dashboard', ['month' => $period->from->format('Y-m')]) : route('summary', ['scope' => $scope] + $period->query()) }}" class="text-sm font-medium text-indigo-600">Back</a>
+            <a href="{{ $period->kind === 'month' ? route($isFamily ? 'family.dashboard' : 'dashboard', ['month' => $period->from->format('Y-m')]) : route('summary', ['scope' => $scope] + $period->query()) }}" class="text-sm font-medium text-brand-600">Back</a>
         </div>
     </x-slot>
     <x-period-switcher :period="$period" route="categories.spend" :params="['category' => $category] + $keep" />

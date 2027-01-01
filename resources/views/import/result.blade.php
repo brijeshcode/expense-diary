@@ -19,7 +19,7 @@
             @if (count($result['skipped']) > 200)
                 <p class="mt-2 text-xs text-gray-500">Showing the first 200. Download the full list.</p>
             @endif
-            <a href="{{ route('import.skipped') }}" class="mt-3 inline-block text-sm font-medium text-indigo-600">Download skipped rows (CSV)</a>
+            <a href="{{ route('import.skipped') }}" class="mt-3 inline-block text-sm font-medium text-brand-600">Download skipped rows (CSV)</a>
         </x-card>
     @endif
 

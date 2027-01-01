@@ -4,7 +4,6 @@
         @include('layouts.head')
         <title>{{ __('Enter your PIN') }} - {{ config('app.name') }}</title>
         @vite(['resources/css/app.css', 'resources/js/app.js'])
-        <style>@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}.shake{animation:shake .4s}</style>
     </head>
     <body class="dark font-sans text-white antialiased">
         <main x-data="pinPad(@js($errors->has('pin')))" @keydown.window="key($event.key)"
@@ -14,7 +13,7 @@
 
             <div class="my-8 flex gap-4" :class="shaking && 'shake'" aria-live="polite">
                 @foreach (range(0, 3) as $i)
-                    <span class="h-4 w-4 rounded-full border-2 border-white transition" :class="digits.length > {{ $i }} ? 'bg-white' : ''"></span>
+                    <span class="h-4 w-4 rounded-full border-2 border-white transition duration-150" :class="digits.length > {{ $i }} ? 'scale-110 bg-white' : ''"></span>
                 @endforeach
             </div>
 
@@ -25,10 +24,10 @@
 
             <div class="grid w-full grid-cols-3 gap-4">
                 @foreach ([1, 2, 3, 4, 5, 6, 7, 8, 9] as $n)
-                    <button type="button" @click="add('{{ $n }}')" class="mx-auto h-20 w-20 rounded-full bg-white/10 text-3xl font-medium active:bg-white/25">{{ $n }}</button>
+                    <button type="button" @click="add('{{ $n }}')" class="mx-auto h-20 w-20 rounded-full bg-white/10 text-3xl font-medium active:scale-95 active:bg-white/25 transition">{{ $n }}</button>
                 @endforeach
                 <span></span>
-                <button type="button" @click="add('0')" class="mx-auto h-20 w-20 rounded-full bg-white/10 text-3xl font-medium active:bg-white/25">0</button>
+                <button type="button" @click="add('0')" class="mx-auto h-20 w-20 rounded-full bg-white/10 text-3xl font-medium transition active:scale-95 active:bg-white/25">0</button>
                 <button type="button" @click="back()" aria-label="{{ __('Backspace') }}" class="mx-auto flex h-20 w-20 items-center justify-center rounded-full active:bg-white/25">
                     @svg('lucide-delete', 'h-8 w-8')
                 </button>

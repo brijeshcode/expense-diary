@@ -1,7 +1,7 @@
 {{-- Needs `icon` (and `color` for the preview) in the parent x-data. --}}
 <div x-data="{ q: '' }" class="space-y-2">
     <input type="search" x-model="q" placeholder="{{ __('Search icons') }}" aria-label="{{ __('Search icons') }}"
-        class="w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+        class="w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500">
     <div class="max-h-64 space-y-3 overflow-y-auto rounded-md border border-gray-200 p-2">
         @foreach (config('money.icon_groups') as $group => $names)
             <div x-show="!q.trim() || @js($names).some(n => (n + ' {{ strtolower($group) }}').includes(q.trim().toLowerCase()))">

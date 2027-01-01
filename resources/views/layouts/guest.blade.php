@@ -3,26 +3,38 @@
     <head>
         @include('layouts.head')
 
-        <title>{{ config('app.name', 'Laravel') }}</title>
+        <title>{{ $attributes->get('title') ? $attributes->get('title').' - ' : '' }}{{ config('app.name', 'Laravel') }}</title>
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
+        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet" />
 
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans text-gray-900 antialiased">
-        <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-gray-100">
-            <div>
-                <a href="/">
-                    <x-application-logo class="w-20 h-20 fill-current text-gray-500" />
+        <div class="grid min-h-screen bg-white lg:grid-cols-2">
+            <main class="flex flex-col px-6 py-8 sm:px-12">
+                <a href="/" class="w-fit rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+                    <x-wordmark />
                 </a>
-            </div>
+                <div class="m-auto w-full max-w-sm py-10">
+                    @if ($attributes->get('title'))
+                        <h1 class="text-2xl font-semibold tracking-tight text-gray-900">{{ $attributes->get('title') }}</h1>
+                    @endif
+                    @if ($attributes->get('subtitle'))
+                        <p class="mt-1.5 text-sm text-gray-600">{{ $attributes->get('subtitle') }}</p>
+                    @endif
+                    <div class="mt-6">{{ $slot }}</div>
+                </div>
+            </main>
 
-            <div class="w-full sm:max-w-md mt-6 px-6 py-4 bg-white shadow-md overflow-hidden sm:rounded-lg">
-                {{ $slot }}
-            </div>
+            <aside class="hidden bg-brand-900 p-12 text-white lg:flex lg:flex-col lg:justify-center" aria-hidden="true">
+                <div class="mx-auto w-full max-w-md">
+                    <p class="mb-6 text-2xl font-semibold leading-snug tracking-tight">Family and personal money, kept apart.</p>
+                    <x-demo-ring />
+                </div>
+            </aside>
         </div>
     </body>
 </html>

@@ -24,7 +24,7 @@
             </div>
 
             <div class="flex items-center">
-            <button type="button" onclick="setTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark', this)" aria-label="{{ __('Toggle theme') }}" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none transition duration-150 ease-in-out">
+            <button type="button" onclick="setTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark', this)" aria-label="{{ __('Toggle theme') }}" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-gray-500 hover:text-gray-700 hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition duration-150 ease-in-out">
                     @svg('lucide-moon', 'h-5 w-5 dark:hidden')
                     @svg('lucide-sun', 'hidden h-5 w-5 dark:block')
                 </button>
@@ -72,7 +72,7 @@
 
             <!-- Hamburger -->
             <div class="flex items-center sm:hidden">
-                <button @click="open = ! open" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 focus:text-gray-500 transition duration-150 ease-in-out">
+                <button @click="open = ! open" :aria-expanded="open" aria-label="{{ __('Menu') }}" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-gray-500 hover:text-gray-700 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 focus:text-gray-500 transition duration-150 ease-in-out">
                     <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
                         <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                         <path :class="{'hidden': ! open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />

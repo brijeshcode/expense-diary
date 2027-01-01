@@ -14,6 +14,7 @@
     </head>
     <body class="font-sans antialiased" @if (auth()->user()?->pin_hash) data-pin-timeout="{{ auth()->user()->pin_timeout_minutes }}" @endif>
         <div class="min-h-screen bg-gray-100">
+            <x-toast />
             @include('layouts.navigation')
 
             <!-- Page Heading -->

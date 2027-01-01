@@ -11,13 +11,15 @@
 
     <x-card>
         <form method="POST" action="{{ $isEdit ? route('transactions.update', $transaction) : route('transactions.store') }}" class="space-y-4"
-            x-data="{ type: @js(old('type', $transaction->type->value)), scope: @js(old('scope', $transaction->scope->value)), categoryId: @js((string) old('category_id', $transaction->category_id)), more: @js((bool) ($selectedCategory && ! $selectedCategory->is_quick)), q: '', description: @js(old('description', $transaction->description) ?? ''), sugg: [], timer: null,
+            x-data="{ type: @js(old('type', $transaction->type->value)), scope: @js(old('scope', $transaction->scope->value)), categoryId: @js((string) old('category_id', $transaction->category_id)), more: @js((bool) ($selectedCategory && ! $selectedCategory->is_quick)), q: '', description: @js(old('description', $transaction->description) ?? ''), sugg: [], loading: false, timer: null,
                 search() {
                     clearTimeout(this.timer);
-                    if (this.description.trim().length < 2) { this.sugg = []; return; }
+                    if (this.description.trim().length < 2) { this.sugg = []; this.loading = false; return; }
+                    this.loading = true;
                     this.timer = setTimeout(async () => {
                         const r = await fetch(@js(route('transactions.suggestions')) + '?' + new URLSearchParams({ q: this.description.trim(), scope: this.scope, type: this.type }), { headers: { Accept: 'application/json' } });
                         this.sugg = r.ok ? await r.json() : [];
+                        this.loading = false;
                     }, 250);
                 },
                 pick(s) { this.description = s.description; this.categoryId = String(s.category_id); this.sugg = []; } }"
@@ -49,7 +51,8 @@
             <div x-show="type !== 'transfer'" class="relative" @click.outside="sugg = []">
                 <x-input-label for="description"><span x-text="type === 'income' ? 'Received from?' : 'Where did you spend?'">Where did you spend?</span></x-input-label>
                 <x-text-input id="description" name="description" class="mt-1 block w-full" maxlength="120" autocomplete="off" x-model="description" @input="search()" />
-                <ul x-show="sugg.length" x-cloak class="absolute z-10 mt-1 w-full divide-y rounded-md border bg-white shadow">
+                <ul x-show="sugg.length || loading" x-cloak x-transition.opacity.duration.150ms class="absolute z-10 mt-1 w-full divide-y rounded-lg border bg-white shadow">
+                    <template x-if="loading && ! sugg.length"><li class="space-y-2 px-3 py-3" aria-hidden="true"><div class="skeleton h-3 w-2/3 rounded bg-gray-200"></div><div class="skeleton h-3 w-1/2 rounded bg-gray-200"></div></li></template>
                     <template x-for="s in sugg" :key="s.description">
                         <li><button type="button" @click="pick(s)" class="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm hover:bg-gray-50">
                             <span class="truncate text-gray-900" x-text="s.description"></span><span class="shrink-0 text-xs text-gray-500" x-text="s.category_name"></span>
@@ -68,7 +71,7 @@
                     <x-category-picker :categories="$personalCategories" scope="personal" />
                     <x-category-picker :categories="$familyCategories" scope="family" />
                 </div>
-                <button type="button" x-show="! q" @click="more = ! more" class="mt-2 text-sm font-medium text-indigo-600" x-text="more ? 'Less' : 'More'">More</button>
+                <button type="button" x-show="! q" @click="more = ! more" class="mt-2 text-sm font-medium text-brand-600" x-text="more ? 'Less' : 'More'">More</button>
                 <input type="hidden" name="category_id" :value="categoryId" :disabled="type === 'transfer'">
                 <x-input-error :messages="$errors->get('category_id')" class="mt-1" />
             </div>
@@ -84,7 +87,7 @@
                 </x-select-input>
                 <x-input-error :messages="$errors->get('account_id')" class="mt-1" />
                 @if ($accounts->isEmpty())
-                    <p class="mt-1 text-sm text-gray-500">Optional. <a class="text-indigo-600" href="{{ route('accounts.create') }}">Add an account</a> to track balances.</p>
+                    <p class="mt-1 text-sm text-gray-500">Optional. <a class="text-brand-600" href="{{ route('accounts.create') }}">Add an account</a> to track balances.</p>
                 @endif
             </div>
 

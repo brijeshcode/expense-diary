@@ -3,14 +3,13 @@
     <x-slot name="header">
         <div class="flex items-center justify-between">
             <h2 class="font-semibold text-xl text-gray-800 truncate">{{ $goal->name }}</h2>
-            <div class="flex gap-4 text-sm font-medium text-indigo-600">
+            <div class="flex gap-4 text-sm font-medium text-brand-600">
                 <a href="{{ route('goals.edit', $goal) }}">Edit</a>
                 <a href="{{ route('goals.index', ['scope' => $scope]) }}">Back</a>
             </div>
         </div>
     </x-slot>
     <x-form-errors />
-    @if (session('status'))<p class="px-4 text-sm text-green-600 sm:px-0">{{ session('status') }}</p>@endif
 
     <x-card>
         <div class="flex items-center gap-3">

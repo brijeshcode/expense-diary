@@ -22,7 +22,7 @@
                 @php $href = $point['href'] ?? null; @endphp
                 <{{ $href ? 'a' : 'div' }} @if ($href) href="{{ $href }}" @endif class="flex h-full flex-col items-center justify-end gap-1 {{ $scroll ? 'w-10 shrink-0' : 'min-w-0 flex-1' }}">
                     <span class="text-[10px] tabular-nums text-gray-500">{{ $point['total'] ? \App\Support\Money::whole($point['total']) : '' }}</span>
-                    <div class="w-full rounded-t {{ $i === $last ? 'bg-indigo-600' : 'bg-indigo-200' }}" style="height: {{ max(1, intdiv($point['total'] * 70, $max)) }}%"></div>
+                    <div style="--i: {{ $i }}; height: {{ max(1, intdiv($point['total'] * 70, $max)) }}%" class="bar-grow w-full rounded-t {{ $i === $last ? 'bg-brand-600' : 'bg-brand-200' }}"></div>
                     <span class="whitespace-nowrap {{ $scroll ? 'text-[9px]' : 'text-[10px]' }} {{ $i === $last ? 'font-semibold text-gray-900' : 'text-gray-500' }}">{{ $point['label'] }}</span>
                 </{{ $href ? 'a' : 'div' }}>
             @endforeach

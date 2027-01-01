@@ -1,6 +1,6 @@
-# money-manager
+# expense-diary
 
-Family/personal money manager. Laravel + Blade + Tailwind (Breeze), MySQL (dev) / SQLite in-memory (tests), Pest.
+Expense Diary: family and personal money manager. Laravel + Blade + Tailwind (Breeze), MySQL (dev) / SQLite in-memory (tests), Pest.
 
 ## Read first
 - `docs/plan.md`: phases and progress (tick checkboxes as work is done).
