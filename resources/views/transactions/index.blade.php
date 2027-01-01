@@ -6,7 +6,7 @@
     $filterCount = count($filters);
     $isRange = $period->kind === 'range';
 @endphp
-<x-app-layout>
+<x-app-layout wide>
     <x-slot name="header">
         <div class="flex items-center justify-between">
             <h2 class="font-semibold text-xl text-gray-800">{{ $isFamily ? $household->name : __('My Money') }}</h2>
@@ -16,7 +16,7 @@
         </div>
     </x-slot>
 
-    <div class="py-4 max-w-3xl mx-auto sm:px-6 lg:px-8 space-y-3 pb-24" x-data="{ filters: {{ ($filterCount || $isRange) ? 'true' : 'false' }} }">
+    <div x-data="{ filters: {{ ($filterCount || $isRange) ? 'true' : 'false' }} }" class="space-y-3">
         <x-period-switcher :period="$period" :route="$listRoute" :params="$keep" />
 
         <div class="grid grid-cols-3 divide-x bg-white py-3 text-center shadow-sm sm:rounded-lg">
@@ -127,5 +127,5 @@
         {{ $transactions->links() }}
     </div>
 
-    <x-fab :href="route('transactions.create', ['scope' => $scope])" label="Add transaction" />
+    <x-fab :href="route('transactions.create', ['scope' => $scope])" wide label="Add transaction" />
 </x-app-layout>
