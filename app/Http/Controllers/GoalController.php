@@ -99,7 +99,7 @@ class GoalController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'target_date' => ['nullable', 'date'],
             'icon' => ['required', 'in:'.implode(',', config('money.icons'))],
-            'color' => ['required', 'in:'.implode(',', config('money.colors'))],
+            'color' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'archived' => ['nullable', 'boolean'],
         ]);
         $target = Money::tryParse((string) $request->input('target_amount')) ?: throw ValidationException::withMessages(['target_amount' => 'Enter a target greater than zero, e.g. 50000']);

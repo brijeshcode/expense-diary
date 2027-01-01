@@ -3,24 +3,40 @@
 
     <x-form-errors />
 
-    @foreach (['Personal' => [$personal, 'personal'], 'Family' => [$family, 'family']] as $title => [$list, $scope])
-        @continue($list === null)
-        <x-card :title="$title">
-            @foreach (['expense' => 'Expense', 'income' => 'Income'] as $type => $label)
-                <p class="mt-2 text-xs font-semibold uppercase tracking-wide text-gray-500">{{ $label }}</p>
-                <ul class="divide-y">
-                    @foreach ($list->where('type.value', $type) as $category)
-                        <li class="flex items-center gap-3 py-2">
-                            <x-icon-badge :icon="$category->icon" :color="$category->color" size="sm" />
-                            <a href="{{ route('categories.edit', $category) }}" class="flex-1 text-gray-900">{{ $category->name }}</a>
-                            <form method="POST" action="{{ route('categories.quick', $category) }}">@csrf @method('PATCH')
-                                <button class="rounded-full px-2 py-0.5 text-xs {{ $category->is_quick ? 'bg-indigo-100 text-indigo-700' : 'bg-gray-100 text-gray-500' }}" title="Show in the quick grid">Quick {{ $category->is_quick ? 'on' : 'off' }}</button>
-                            </form>
-                        </li>
-                    @endforeach
-                </ul>
+    <x-card x-data="{ type: 'expense', q: '' }">
+        @if ($hasHousehold)
+            <div class="mb-3 flex gap-1 rounded-lg bg-gray-100 p-1 text-sm font-medium">
+                @foreach (['personal' => 'Personal', 'family' => 'Family'] as $key => $label)
+                    <a href="{{ route('categories.index', ['scope' => $key]) }}" class="flex-1 rounded-md px-3 py-1.5 text-center {{ $scope === $key ? 'bg-white text-indigo-700 shadow' : 'text-gray-600' }}">{{ $label }}</a>
+                @endforeach
+            </div>
+        @endif
+
+        <div class="mb-3 flex items-center gap-2">
+            <div class="flex flex-1 gap-1 rounded-lg bg-gray-100 p-1 text-sm font-medium">
+                @foreach (['expense' => 'Expense', 'income' => 'Income'] as $key => $label)
+                    <button type="button" @click="type = '{{ $key }}'" :class="type === '{{ $key }}' ? 'bg-white text-indigo-700 shadow' : 'text-gray-600'" class="flex-1 rounded-md px-3 py-1.5">{{ $label }}</button>
+                @endforeach
+            </div>
+            <input type="search" x-model="q" placeholder="Search" aria-label="Search categories" class="w-32 rounded-md border-gray-300 px-2 py-1.5 text-sm sm:w-48">
+        </div>
+
+        <div class="grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-8">
+            @foreach ($categories as $category)
+                <div x-show="type === '{{ $category->type->value }}' && (!q.trim() || @js(mb_strtolower($category->name)).includes(q.trim().toLowerCase()))" class="relative">
+                    <a href="{{ route('categories.edit', $category) }}" class="flex flex-col items-center gap-1 rounded-lg p-1 text-center hover:bg-gray-50">
+                        <x-icon-badge :icon="$category->icon" :color="$category->color" />
+                        <span class="w-full truncate text-xs text-gray-700">{{ $category->name }}</span>
+                    </a>
+                    <form method="POST" action="{{ route('categories.quick', $category) }}" class="absolute -right-0.5 -top-0.5">@csrf @method('PATCH')
+                        <button class="rounded-full bg-white p-0.5 shadow {{ $category->is_quick ? 'text-amber-500' : 'text-gray-300' }}" title="{{ __('Show in quick categories') }}" aria-label="{{ __('Toggle quick') }}">
+                            @svg('lucide-star', 'h-3.5 w-3.5'.($category->is_quick ? ' fill-current' : ''))
+                        </button>
+                    </form>
+                </div>
             @endforeach
-            <a href="{{ route('categories.create', ['scope' => $scope]) }}" class="mt-3 inline-block text-sm font-medium text-indigo-600">+ Add {{ strtolower($title) }} category</a>
-        </x-card>
-    @endforeach
+        </div>
+
+        <a :href="@js(route('categories.create', ['scope' => $scope])) + '&type=' + type" class="mt-4 inline-block text-sm font-medium text-indigo-600">+ Add category</a>
+    </x-card>
 </x-app-layout>

@@ -25,7 +25,7 @@ class AccountRequest extends FormRequest
                 }
             }],
             'icon' => ['required', Rule::in(config('money.icons'))],
-            'color' => ['required', Rule::in(config('money.colors'))],
+            'color' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'archived' => ['sometimes', 'boolean'],
         ];
     }

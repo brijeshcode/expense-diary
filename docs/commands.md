@@ -30,3 +30,6 @@ php artisan imports:prune   # delete uploaded import files older than 24h (sched
 
 ## PWA
 Install prompt, service worker and PIN lock's background check need HTTPS in production (localhost works for testing). Icons are plain PNGs in `public/icons/`.
+
+## Category defaults sync
+- `php artisan categories:sync-defaults`: idempotent. Renames/merges "Gas" into "Gas Cylinder", applies default expense colours/icons (overwrites), moves cylinder/LPG-like spends (by description/note) into "Gas Cylinder" per holder. Prints counts.
