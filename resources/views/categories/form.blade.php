@@ -16,7 +16,7 @@
                 </span>
                 <div class="flex-1">
                     <x-input-label for="name" value="Name" />
-                    <x-text-input id="name" name="name" class="mt-1 block w-full" :value="old('name', $category->name)" required />
+                    <x-text-input id="name" name="name" maxlength="60" class="mt-1 block w-full" :value="old('name', $category->name)" required />
                 </div>
             </div>
             <x-input-error :messages="$errors->get('name')" />

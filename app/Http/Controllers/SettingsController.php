@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Settings\ExportMyData;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class SettingsController extends Controller
 {
@@ -15,6 +17,11 @@ class SettingsController extends Controller
     public function show(Request $request): View
     {
         return view('settings.show', ['hasPin' => (bool) $request->user()->pin_hash, 'timeouts' => self::TIMEOUTS]);
+    }
+
+    public function export(Request $request, ExportMyData $export): BinaryFileResponse
+    {
+        return response()->download($export->handle($request->user()), 'expense-diary-export-'.now()->toDateString().'.zip')->deleteFileAfterSend();
     }
 
     public function enable(Request $request): RedirectResponse

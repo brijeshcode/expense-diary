@@ -27,6 +27,7 @@ it('formats paise with Indian grouping', function (int $paise, string $text) {
 
 it('round-trips through the input format', function () {
     expect(Money::toInput(12345))->toBe('123.45')->and(Money::parse(Money::toInput(7)))->toBe(7);
+    expect(Money::toInput(-12345))->toBe('-123.45')->and(Money::toInput(-5))->toBe('-0.05');
 });
 
 it('formats whole rupees and integer percentages', function () {
