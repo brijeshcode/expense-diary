@@ -113,7 +113,7 @@
 
             <div>
                 <x-input-label for="date" value="Date" />
-                <x-text-input id="date" name="date" type="date" class="mt-1 block w-full" :value="old('date', $transaction->date->format('Y-m-d'))" required />
+                <x-text-input id="date" name="date" type="date" max="{{ now()->format('Y-m-d') }}" class="mt-1 block w-full" :value="old('date', $transaction->date->format('Y-m-d'))" required />
                 <x-input-error :messages="$errors->get('date')" class="mt-1" />
             </div>
 

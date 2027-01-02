@@ -286,3 +286,13 @@ it('never shows other users transactions in the all view or fragment', function 
     $this->actingAs($u)->get('/transactions?fragment=1')->assertDontSee('SecretOther');
     $this->actingAs($u)->get('/family/transactions?fragment=1')->assertRedirect();
 });
+
+it('rejects future-dated transactions', function () {
+    $user = User::factory()->create();
+    $acc = makeAccount($user);
+    $cat = makeCategory($user);
+
+    $this->actingAs($user)->post('/transactions', txnData(['date' => now()->addDay()->format('Y-m-d'), 'account_id' => $acc->id, 'category_id' => $cat->id]))
+        ->assertSessionHasErrors('date');
+    expect(Transaction::count())->toBe(0);
+});
