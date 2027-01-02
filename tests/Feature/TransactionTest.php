@@ -292,7 +292,7 @@ it('rejects future-dated transactions', function () {
     $acc = makeAccount($user);
     $cat = makeCategory($user);
 
-    $this->actingAs($user)->post('/transactions', txnData(['date' => now()->addDay()->format('Y-m-d'), 'account_id' => $acc->id, 'category_id' => $cat->id]))
+    $this->actingAs($user)->post('/transactions', txnData(['date' => now()->addDays(2)->format('Y-m-d'), 'account_id' => $acc->id, 'category_id' => $cat->id]))
         ->assertSessionHasErrors('date');
     expect(Transaction::count())->toBe(0);
 });

@@ -25,7 +25,7 @@ class TransactionRequest extends FormRequest
                     $fail('Enter an amount greater than zero, e.g. 250.75');
                 }
             }],
-            'date' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
+            'date' => ['required', 'date_format:Y-m-d', 'before_or_equal:tomorrow'], // shortcut: server is UTC, so allow one day of slack; the form caps to the browser's local today
             'account_id' => ['nullable', 'integer'],
             'to_account_id' => ['nullable', 'integer'],
             'category_id' => ['nullable', 'integer'],
