@@ -14,6 +14,9 @@ class PinController extends Controller
 
     public function show(Request $request): View|RedirectResponse
     {
+        // Fail closed: reaching the PIN screen always locks the session.
+        $request->session()->forget('pin_last_activity');
+
         return $request->user()->pin_hash ? view('pin.show') : redirect()->route($request->user()->homeRoute());
     }
 
@@ -29,6 +32,8 @@ class PinController extends Controller
 
             return redirect()->intended(route($user->homeRoute()));
         }
+
+        $request->session()->forget('pin_last_activity');
 
         // Counted per session: a fresh session needs a password login.
         $request->session()->increment('pin_attempts');

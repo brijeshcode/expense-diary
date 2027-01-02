@@ -154,3 +154,12 @@ it('locks on demand so the next page asks for the pin', function () {
     unlocked($user)->post('/pin/lock')->assertRedirect(route('pin.show'));
     $this->get('/dashboard')->assertRedirect(route('pin.show'));
 });
+
+it('locks the session when the pin screen is opened or a wrong pin is entered', function () {
+    $user = pinUser();
+    unlocked($user)->get('/pin')->assertOk();
+    $this->get('/dashboard')->assertRedirect(route('pin.show'));
+
+    unlocked($user)->post('/pin', ['pin' => '0000']);
+    $this->get('/dashboard')->assertRedirect(route('pin.show'));
+});
