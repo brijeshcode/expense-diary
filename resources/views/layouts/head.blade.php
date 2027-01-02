@@ -16,7 +16,7 @@
             var t = window.getTheme(), dark = t === 'dark' || (t === 'system' && m.matches);
             document.documentElement.classList.toggle('dark', dark);
             var c = document.querySelector('meta[name=theme-color]');
-            if (c) c.content = dark ? '#1f2329' : '#0f7a55';
+            if (c) c.content = dark ? '#0d1014' : '#0f7a55';
         };
         m.addEventListener('change', window.applyTheme);
         window.applyTheme();

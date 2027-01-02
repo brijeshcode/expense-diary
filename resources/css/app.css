@@ -6,13 +6,14 @@
 
 /* Dark theme: grey palette tokens, remapping the gray/white utilities once instead of dark: variants everywhere. */
 .dark {
-    --bg: #1f2329; --card: #2a2f36; --border: #3a4049; --hover: #343a42;
-    --text: #e6e8eb; --soft: #c4c9d0; --muted: #a0a7b1; --faint: #7d8591;
+    --bg: #0d1014; --card: #171b21; --border: #272d36; --hover: #1f242b;
+    --text: #f3f5f7; --soft: #d3d8de; --muted: #a3acb7; --faint: #78828e;
     color-scheme: dark;
 }
 :where(.dark) * { border-color: var(--border); --tw-ring-offset-color: var(--card); }
 .dark body, body.dark { background: var(--bg); color: var(--text); }
 .dark .bg-white, .dark .hover:bg-white:hover, .dark .hover:bg-gray-50:hover, .dark .focus:bg-gray-50:focus, .dark .bg-gray-50 { background-color: var(--card); }
+.dark .bg-white { box-shadow: inset 0 0 0 1px var(--border); }
 .dark .bg-gray-100 { background-color: var(--bg); }
 .dark .hover:bg-gray-100:hover, .dark .focus:bg-gray-100:focus, .dark .hover:bg-gray-200:hover { background-color: var(--hover); }
 .dark .bg-gray-200, .dark .bg-gray-300 { background-color: var(--border); }
