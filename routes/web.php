@@ -49,6 +49,7 @@ require __DIR__.'/auth.php';
 Route::middleware('auth')->controller(PinController::class)->group(function () {
     Route::get('/pin', 'show')->name('pin.show');
     Route::post('/pin', 'unlock')->middleware('throttle:30,1')->name('pin.unlock');
+    Route::post('/pin/lock', 'lock')->name('pin.lock');
     Route::post('/pin/forgot', 'forgot')->middleware('throttle:5,1')->name('pin.forgot');
 });
 

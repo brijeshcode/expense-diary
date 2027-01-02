@@ -38,7 +38,7 @@
                 <span class="sr-only" x-text="digits.length + ' {{ __('of 4 digits entered') }}'"></span>
             </div>
 
-            <form x-ref="form" method="POST" action="{{ route('pin.unlock') }}">
+            <form x-ref="form" onsubmit="try { sessionStorage.setItem('pin_unlocked', '1'); sessionStorage.setItem('pin_seen', Date.now()) } catch (e) {}" method="POST" action="{{ route('pin.unlock') }}">
                 @csrf
                 <input type="hidden" name="pin" :value="digits">
             </form>
@@ -72,7 +72,7 @@
                     add(d) {
                         if (this.busy || this.digits.length >= 4) return;
                         buzz(10); this.bad = false; this.digits += d;
-                        if (this.digits.length === 4) { this.busy = true; setTimeout(() => this.$refs.form.submit(), 160); }
+                        if (this.digits.length === 4) { this.busy = true; setTimeout(() => this.$refs.form.requestSubmit(), 160); }
                     },
                     back() { if (this.held) { this.held = false; return; } if (!this.busy) { buzz(10); this.bad = false; this.digits = this.digits.slice(0, -1); } },
                     hold() { this.held = false; this.timer = setTimeout(() => { this.held = true; this.digits = ''; this.bad = false; buzz(20); }, 600); },
@@ -81,7 +81,7 @@
                         if (e.ctrlKey || e.metaKey || e.altKey) return;
                         if (/^\d$/.test(e.key)) this.add(e.key);
                         else if (e.key === 'Backspace') { this.held = false; this.back(); }
-                        else if (e.key === 'Enter' && !e.target.closest('button') && this.digits.length === 4 && !this.busy) { this.busy = true; this.$refs.form.submit(); }
+                        else if (e.key === 'Enter' && !e.target.closest('button') && this.digits.length === 4 && !this.busy) { this.busy = true; this.$refs.form.requestSubmit(); }
                     },
                 }));
             });

@@ -66,17 +66,31 @@ if ('serviceWorker' in navigator && window.isSecureContext) {
     window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }
 
-// PIN lock: after being hidden longer than the timeout, reload so the server shows the PIN screen.
+// PIN lock. Server enforces it; this catches browser close (sessionStorage dies with it) and idle/sleep on one page.
+const store = (k, v) => { try { return v === undefined ? sessionStorage.getItem(k) : sessionStorage.setItem(k, v); } catch (e) { return null; } };
 const timeout = Number(document.body.dataset.pinTimeout || 0) * 60000;
-if (timeout) {
-    let hiddenAt = null;
-    document.addEventListener('visibilitychange', () => {
-        if (document.hidden) {
-            hiddenAt = Date.now();
-        } else if (hiddenAt && Date.now() - hiddenAt > timeout) {
-            location.reload();
-        }
-    });
+if (!timeout) {
+    store('pin_unlocked', '1');
+} else {
+    let locking = false;
+    const lock = () => {
+        if (locking) return;
+        locking = true;
+        const f = Object.assign(document.createElement('form'), { method: 'POST', action: '/pin/lock' });
+        f.innerHTML = `<input type="hidden" name="_token" value="${document.querySelector('meta[name=csrf-token]')?.content}">`;
+        document.body.append(f);
+        f.submit();
+    };
+    // Timers freeze during sleep, so a stale pin_seen means the device slept or the tab was away.
+    const check = () => {
+        const seen = Number(store('pin_seen') || Date.now());
+        if (Date.now() - seen > timeout) return lock();
+        if (!document.hidden) store('pin_seen', String(Date.now()));
+    };
+    if (!store('pin_unlocked')) lock(); else check();
+    setInterval(check, 10000);
+    ['visibilitychange', 'focus', 'pageshow'].forEach((e) => window.addEventListener(e, check));
+    ['pointerdown', 'keydown'].forEach((e) => window.addEventListener(e, check, true));
     window.addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
 }
 

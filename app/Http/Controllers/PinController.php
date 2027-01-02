@@ -42,6 +42,13 @@ class PinController extends Controller
         return redirect()->route('pin.show')->withErrors(['pin' => trans_choice('Wrong PIN. :n try left.|Wrong PIN. :n tries left.', $left, ['n' => $left])]);
     }
 
+    public function lock(Request $request): RedirectResponse
+    {
+        $request->session()->forget('pin_last_activity');
+
+        return redirect()->route('pin.show');
+    }
+
     public function forgot(Request $request): RedirectResponse
     {
         return $this->logout($request, 'Log in with your password, then reset your PIN in Settings.');

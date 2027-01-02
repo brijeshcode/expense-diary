@@ -148,3 +148,9 @@ it('pin screen has the live region, keys and greeting', function () {
         ->assertSee('aria-label="Backspace"', false)
         ->assertSee('Welcome back, '.explode(' ', $user->name)[0]);
 });
+
+it('locks on demand so the next page asks for the pin', function () {
+    $user = pinUser();
+    unlocked($user)->post('/pin/lock')->assertRedirect(route('pin.show'));
+    $this->get('/dashboard')->assertRedirect(route('pin.show'));
+});

@@ -1,7 +1,7 @@
 <x-guest-layout :title="__('Log in')" :subtitle="__('Welcome back. Your month is waiting.')">
     <x-auth-session-status class="mb-4 rounded-lg bg-brand-50 px-3 py-2" :status="session('status')" />
 
-    <form method="POST" action="{{ route('login') }}" class="space-y-4">
+    <form method="POST" action="{{ route('login') }}" onsubmit="try { sessionStorage.setItem('pin_unlocked', '1'); sessionStorage.setItem('pin_seen', Date.now()) } catch (e) {}" class="space-y-4">
         @csrf
 
         <div>
