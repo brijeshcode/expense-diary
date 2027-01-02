@@ -14,7 +14,7 @@ class PinController extends Controller
 
     public function show(Request $request): View|RedirectResponse
     {
-        return $request->user()->pin_hash ? view('pin.show') : redirect()->route('dashboard');
+        return $request->user()->pin_hash ? view('pin.show') : redirect()->route($request->user()->homeRoute());
     }
 
     public function unlock(Request $request): RedirectResponse
@@ -27,7 +27,7 @@ class PinController extends Controller
             $request->session()->regenerate();
             $request->session()->put('pin_last_activity', now()->timestamp);
 
-            return redirect()->intended(route('dashboard'));
+            return redirect()->intended(route($user->homeRoute()));
         }
 
         // Counted per session: a fresh session needs a password login.

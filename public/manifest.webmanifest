@@ -1,7 +1,7 @@
 {
   "name": "Expense Diary",
   "short_name": "Expenses",
-  "start_url": "/dashboard",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "theme_color": "#0f7a55",
